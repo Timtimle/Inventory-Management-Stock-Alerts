@@ -12,7 +12,7 @@
 
 **Tổng dự kiến:** 8h. **Tổng thực tế:** Chưa xác nhận. Thời gian thực hiện thực tế đang được tổng hợp từ nhật ký công việc.
 
-## Hoạt động đã có bằng chứng
+## Kết quả thực hiện
 
 - Khảo sát AWS Academy Learner Lab của cá nhân ở vùng `us-east-1`: IAM LabRole, Lambda Console, RDS Dashboard.
 - [Ảnh IAM LabRole](../evidence/week1-24110008/02-iam-labrole.png) ghi nhận cấu hình quyền được cấp trên môi trường thực hành AWS Academy Learner Lab.
@@ -23,8 +23,8 @@
 
 ChatGPT hỗ trợ tổng hợp tài liệu về dịch vụ AWS, biên tập nội dung báo cáo và xây dựng bản nháp sơ đồ kiến trúc. Phần triển khai VPC và S3 được ghi nhận bằng template CloudFormation và ảnh chụp thực tế từ AWS Console.
 
-## Việc tiếp theo
+## Kế hoạch tuần 2
 
 - Xác nhận số giờ thực tế.
 - Thống nhất một AWS Learner Lab account để tích hợp backend với mạng/DB/S3 tuần 2.
-- Kiểm tra liên kết GitHub, báo cáo Word, nhật ký làm việc trước khi nộp.
+
