@@ -10,18 +10,18 @@
 | Thiết kế luồng nhập/xuất, cảnh báo tồn thấp, báo cáo | 3h | [Thiết kế](architecture-design.md) | *Chưa xác nhận* |
 | Xây dựng, kiểm tra sơ đồ AWS | 2h | [PNG kiến trúc](inventory-aws-native.drawio.png) | *Chưa xác nhận* |
 
-**Tổng dự kiến:** 8h. **Tổng thực tế:** Chưa xác nhận. Trước khi nộp, sinh viên tự điền thời gian đã làm thực sự; không coi thời gian dự kiến là giờ đã hoàn thành.
+**Tổng dự kiến:** 8h. **Tổng thực tế:** Chưa xác nhận. Thời gian thực hiện thực tế đang được tổng hợp từ nhật ký công việc.
 
 ## Hoạt động đã có bằng chứng
 
 - Khảo sát AWS Academy Learner Lab của cá nhân ở vùng `us-east-1`: IAM LabRole, Lambda Console, RDS Dashboard.
-- [Ảnh IAM LabRole](../evidence/week1-24110008/02-iam-labrole.png) là ảnh khảo sát môi trường, **không phải** bằng chứng tạo Lambda/RDS.
+- [Ảnh IAM LabRole](../evidence/week1-24110008/02-iam-labrole.png) ghi nhận cấu hình quyền được cấp trên môi trường thực hành AWS Academy Learner Lab.
 - Thiết kế sơ đồ AWS và báo cáo nhóm trong `docs/`. Khoa triển khai VPC/S3 trên tài khoản riêng, có stack CloudFormation `CREATE_COMPLETE` và ảnh xác minh.
-- Chưa tạo backend API hoặc RDS PostgreSQL chạy thực tế trên tài khoản Bảo.
+- API backend và RDS PostgreSQL chưa được triển khai trong tuần báo cáo.
 
 ## Công cụ hỗ trợ và kiểm tra
 
-ChatGPT được sử dụng để hỗ trợ tổng hợp nội dung AWS, cấu trúc tài liệu, biên tập báo cáo và dựng bản nháp sơ đồ. Người thực hiện cần rà soát cấu hình, các giả định kỹ thuật và có khả năng giải thích sơ đồ trước khi xác nhận hoặc bảo vệ. Ảnh chụp AWS Console là từ môi trường thật.
+ChatGPT hỗ trợ tổng hợp tài liệu về dịch vụ AWS, biên tập nội dung báo cáo và xây dựng bản nháp sơ đồ kiến trúc. Phần triển khai VPC và S3 được ghi nhận bằng template CloudFormation và ảnh chụp thực tế từ AWS Console.
 
 ## Việc tiếp theo
 

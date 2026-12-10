@@ -2,7 +2,7 @@
 
 **Người phụ trách:** Nguyễn Gia Bảo – 24110008  
 **Sơ đồ hiện có:** [Ảnh kiến trúc AWS](inventory-aws-native.drawio.png)  
-**Trạng thái:** Thiết kế được lập; backend/RDS/SNS/EventBridge chưa được triển khai thành ứng dụng hoạt động.
+**Phạm vi tuần 1:** Hoàn thành thiết kế kiến trúc hệ thống; các thành phần ứng dụng được triển khai trong các giai đoạn tiếp theo.
 
 ## 1. Yêu cầu chức năng
 
@@ -14,7 +14,7 @@ Quản lý sản phẩm và SKU; nhập/xuất kho có lịch sử; theo dõi t�
 
 **Cảnh báo tồn thấp:** EventBridge theo lịch → Lambda kiểm tra `inventory.quantity_on_hand <= products.reorder_threshold` → SNS → người nhận đã xác nhận subscription. Cần chống gửi lặp cảnh báo cho cùng trạng thái tồn.
 
-**Báo cáo:** EventBridge theo lịch → Lambda tổng hợp nhập/xuất → CSV/PDF → S3. S3 nền tảng đã được Khoa bật Versioning trong tuần 1; **chức năng xuất báo cáo chưa chạy**.
+**Báo cáo:** EventBridge theo lịch → Lambda tổng hợp nhập/xuất → CSV/PDF → S3. S3 Bucket đã được cấu hình Versioning trong tuần 1. Chức năng tạo báo cáo định kỳ sẽ được triển khai ở giai đoạn tiếp theo.
 
 ## 3. Phân tầng mạng và bảo mật
 
@@ -36,4 +36,4 @@ Hạ tầng nền tảng là VPC `10.0.0.0/16`, 2 public + 2 private subnets tr�
 | Khảo sát LabRole/Lambda/RDS trên account 24110008 | Đã khảo sát, có ảnh IAM |
 | API, PostgreSQL, EventBridge jobs, SNS alerts, report jobs | Chưa triển khai, kế hoạch tuần sau |
 
-**Điều kiện trước khi tích hợp:** Hai sinh viên có hai AWS accounts riêng; chọn một account Lab triển khai chung, không chia sẻ mật khẩu. Có thể dùng tài khoản của thành viên đã tạo VPC/S3 để tránh dựng lại hạ tầng.
+**Kế hoạch tích hợp:** Nhóm sẽ thống nhất một môi trường AWS Academy Learner Lab để triển khai các thành phần backend, cơ sở dữ liệu và dịch vụ liên quan. Ưu tiên tận dụng hạ tầng VPC và S3 đã hoàn thành trong tuần 1.

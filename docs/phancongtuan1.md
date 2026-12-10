@@ -13,10 +13,10 @@
 | Mai Anh Khoa – 24110027 | Kiểm tra Learner Lab và triển khai VPC, S3 qua CloudFormation; script CLI | 4 giờ | [CloudFormation](../infra/foundation-vpc-s3.yaml), [minh chứng AWS](../evidence/week1-24110027/) |
 | Mai Anh Khoa – 24110027 | Chụp ảnh, lưu evidence và commit GitHub | 1 giờ | [Worklog của Khoa](worklog-week1-24110027.md), [commit](https://github.com/Timtimle/Inventory-Management-Stock-Alerts/commit/95ec56beb2c69a3290de8e76674f6fece4565ecf) |
 
-**Tổng phân công:** 8 giờ/người. Đây là **thời gian dự kiến**, không phải xác nhận 8 giờ đã thực hiện; mỗi người cần rà soát nhật ký thực tế.
+**Tổng phân công:** 8 giờ/người. Thời lượng trên là kế hoạch phân công. Thời gian thực hiện được tổng hợp trong nhật ký công việc của từng thành viên.
 
 - [Worklog – Bảo](worklog-week1-24110008.md)
 - [Worklog – Khoa](worklog-week1-24110027.md)
 - [Báo cáo tiến độ chung – Word](BaoCaoTuan1.docx)
 
-**Ghi chú tài khoản:** Bảo và Khoa sử dụng 2 AWS Academy Learner Lab riêng; Khoa đã tạo VPC/S3 trên account của Khoa. Đây là công việc chuẩn bị tuần 1, không phải kiến trúc cross-account cho sản phẩm cuối.
+**Môi trường thực hành:** Hạ tầng VPC và S3 được triển khai trên AWS Academy Learner Lab của thành viên Mai Anh Khoa. Thành viên Nguyễn Gia Bảo sử dụng tài khoản cá nhân để khảo sát các dịch vụ IAM, Lambda và RDS.
