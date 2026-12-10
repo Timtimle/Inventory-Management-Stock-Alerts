@@ -3,12 +3,29 @@
 - **Môn học:** Điện toán Đám mây (HK1 2026–2027, Đợt 2 – HCMUTE)
 - **Giảng viên hướng dẫn:** Huỳnh Xuân Phụng
 - **Thành viên nhóm:**
-  - `24110008` – Trưởng nhóm
+  - `24110008` – Nguyễn Gia Bảo (Trưởng nhóm)
   - `24110027` – Mai Anh Khoa (Thành viên)
+
+## Hồ sơ và kết quả tuần 1 (04–11/12/2026)
+
+| Nội dung cần đối chiếu | Tài liệu / minh chứng | Trạng thái |
+| --- | --- | --- |
+| Báo cáo tiến độ nhóm | [BaoCaoTuan1.docx](docs/BaoCaoTuan1.docx) | Đã nộp lên repo |
+| Phân công + thời lượng dự kiến | [phancongtuan1.md](docs/phancongtuan1.md) | Có phân công 8h/người; kiểm tra giờ thực tế trong worklog |
+| Nghiên cứu backend, RDS, mạng – 24110008 | [02-research-backend-rds-vpc-sg.md](docs/02-research-backend-rds-vpc-sg.md) | Nghiên cứu, không phải triển khai |
+| Kiến trúc + luồng nghiệp vụ – 24110008 | [architecture-design.md](docs/architecture-design.md), [sơ đồ PNG](docs/inventory-aws-native.drawio.png) | Đã thiết kế |
+| Nghiên cứu S3/EventBridge/SNS/CFN – 24110027 | [01-research-s3-eventbridge-sns-cloudformation.md](docs/01-research-s3-eventbridge-sns-cloudformation.md) | Nghiên cứu |
+| Hạ tầng nền tảng VPC/S3 – 24110027 | [CloudFormation](infra/foundation-vpc-s3.yaml), [ảnh triển khai](evidence/week1-24110027/) | `CREATE_COMPLETE` theo minh chứng tuần 1 |
+| Minh chứng Learner Lab – 24110008 | [IAM LabRole](evidence/week1-24110008/02-iam-labrole.png) | Khảo sát console |
+| Nhật ký công việc | [Bảo](docs/worklog-week1-24110008.md), [Khoa](docs/worklog-week1-24110027.md) | Giờ thực tế phải được từng người xác nhận |
+
+**Phân biệt trạng thái:** Khoa tạo hạ tầng VPC/S3 trong AWS Academy Learner Lab của Khoa; Bảo khảo sát console bằng tài khoản riêng. Backend, RDS PostgreSQL, lịch EventBridge, SNS cảnh báo, CloudWatch alarms cho ứng dụng, các bài test tải và khôi phục **chưa được xác nhận là đã triển khai trong tuần 1**.
+
+**Kế hoạch tích hợp:** Sang tuần 2 chọn một account AWS Lab chung cho phần triển khai; hai tài khoản cá nhân dùng để nghiên cứu tuần 1 không phải lỗi cấu hình.
 
 ---
 
-## Cấu trúc thư mục hiện tại (Tuần 1)
+## Cấu trúc ban đầu do 24110027 đóng góp
 
 ```text
 Inventory-Management-Stock-Alerts/
