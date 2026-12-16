@@ -15,7 +15,7 @@ Hệ thống quản lý nhập xuất kho, theo dõi tồn kho và cảnh báo k
 ## Tiến độ thực hiện
 
 - [Tuần 1 – Nghiên cứu, thiết kế và chuẩn bị hạ tầng](https://github.com/Timtimle/Inventory-Management-Stock-Alerts/tree/week1)
-- Tuần 2 – Triển khai backend và cơ sở dữ liệu
+- [Tuần 2 – Triển khai backend và cơ sở dữ liệu](https://github.com/Timtimle/Inventory-Management-Stock-Alerts/tree/week2)
 - Tuần 3 – Cảnh báo, báo cáo và giám sát
 - Tuần 4 – Kiểm thử, khôi phục và hoàn thiện
 
@@ -23,7 +23,11 @@ Hệ thống quản lý nhập xuất kho, theo dõi tồn kho và cảnh báo k
 
 - [Báo cáo tuần 1](docs/BaoCaoTuan1.docx)
 - [Phân công công việc](docs/phancongtuan1.md)
+- [Worklog tuần 2 (24110027)](docs/worklog-week2-24110027.md)
 - [Thiết kế kiến trúc](docs/architecture-design.md)
 - [Sơ đồ hệ thống](docs/inventory-aws-native.drawio.png)
-- [Hạ tầng CloudFormation](infra/foundation-vpc-s3.yaml)
+- [Schema PostgreSQL (Tuần 2)](db/schema.sql)
+- [Lambda API (Tuần 2)](src/lambda_api/handler.py)
+- [Hạ tầng CloudFormation Tuần 1](infra/foundation-vpc-s3.yaml)
+- [Hạ tầng CloudFormation Tuần 2](infra/week2-rds-lambda-apigw.yaml)
 - [Minh chứng AWS](evidence/)

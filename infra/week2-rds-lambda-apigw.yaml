@@ -1,0 +1,307 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Week 2 Backend & Database Infrastructure (RDS PostgreSQL + Lambda API + HTTP API Gateway)
+  Project: Inventory management system with stock alerts
+  Author: Mai Anh Khoa (MSSV: 24110027)
+  Depends on: Week 1 Foundation VPC (infra/foundation-vpc-s3.yaml)
+  Constraints: us-east-1/us-west-2 only, no new IAM users/roles (reuses Learner Lab LabRole).
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - prod
+    Description: Deployment environment.
+
+  ProjectName:
+    Type: String
+    Default: InventoryStockAlerts
+    Description: Required Project tag value.
+
+  OwnerId:
+    Type: String
+    Default: "24110027"
+    Description: Required Owner tag value (student ID).
+
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Default: vpc-0c30f052238001093
+    Description: Week 1 Foundation VPC ID.
+
+  PrivateSubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Default: "subnet-05f97b36b136e268d,subnet-0a8f72c9f74a3a075"
+    Description: Week 1 Private Subnets across 2 AZs (us-east-1a, us-east-1b).
+
+  DbName:
+    Type: String
+    Default: inventory
+    Description: Initial PostgreSQL database name.
+
+  DbUsername:
+    Type: String
+    Default: invadmin
+    Description: Master username for RDS PostgreSQL.
+
+  DbPassword:
+    Type: String
+    NoEcho: true
+    MinLength: 8
+    Description: Master password for RDS PostgreSQL (min 8 chars, no /, @, ", or space).
+
+  DbInstanceClass:
+    Type: String
+    Default: db.t3.micro
+    AllowedValues:
+      - db.t3.micro
+      - db.t4g.micro
+      - db.t3.small
+    Description: RDS instance class (db.t3.micro recommended for Learner Lab).
+
+  DbMultiAZ:
+    Type: String
+    Default: "false"
+    AllowedValues:
+      - "true"
+      - "false"
+    Description: Set true for prod Multi-AZ; false for Learner Lab dev cost control.
+
+  LambdaCodeS3Bucket:
+    Type: String
+    Default: inv-alerts-cfn-reports-dev-24110027-595433644752
+    Description: S3 bucket containing the packaged Lambda zip (Week 1 S3 bucket).
+
+  LambdaCodeS3Key:
+    Type: String
+    Default: artifacts/week2/lambda_api.zip
+    Description: S3 key for the packaged Lambda zip.
+
+Conditions:
+  IsMultiAZ: !Equals [!Ref DbMultiAZ, "true"]
+
+Resources:
+  # ==================== SECURITY GROUPS ====================
+  LambdaSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: !Sub "inv-alerts-${Environment}-lambda-sg"
+      GroupDescription: Security group for Inventory API Lambda inside VPC
+      VpcId: !Ref VpcId
+      SecurityGroupEgress:
+        - IpProtocol: -1
+          CidrIp: 0.0.0.0/0
+          Description: Allow outbound traffic to RDS and AWS services
+      Tags:
+        - Key: Name
+          Value: !Sub "inv-alerts-${Environment}-lambda-sg"
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Week
+          Value: Week2
+
+  RdsSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: !Sub "inv-alerts-${Environment}-rds-sg"
+      GroupDescription: Allow PostgreSQL TCP 5432 only from LambdaSecurityGroup
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !Ref LambdaSecurityGroup
+          Description: Allow PostgreSQL access from Lambda API SG only
+      Tags:
+        - Key: Name
+          Value: !Sub "inv-alerts-${Environment}-rds-sg"
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Week
+          Value: Week2
+
+  # ==================== RDS POSTGRESQL (PRIVATE SUBNETS) ====================
+  RdsSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupName: !Sub "inv-alerts-${Environment}-rds-subnet-group"
+      DBSubnetGroupDescription: Private subnets across 2 AZs for Inventory RDS PostgreSQL
+      SubnetIds: !Ref PrivateSubnetIds
+      Tags:
+        - Key: Name
+          Value: !Sub "inv-alerts-${Environment}-rds-subnet-group"
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Week
+          Value: Week2
+
+  InventoryRDS:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      DBInstanceIdentifier: !Sub "inv-alerts-${Environment}-pg"
+      DBName: !Ref DbName
+      Engine: postgres
+      EngineVersion: "16"
+      DBInstanceClass: !Ref DbInstanceClass
+      AllocatedStorage: 20
+      StorageType: gp2
+      StorageEncrypted: true
+      MasterUsername: !Ref DbUsername
+      MasterUserPassword: !Ref DbPassword
+      DBSubnetGroupName: !Ref RdsSubnetGroup
+      VPCSecurityGroups:
+        - !Ref RdsSecurityGroup
+      PubliclyAccessible: false
+      MultiAZ: !If [IsMultiAZ, true, false]
+      BackupRetentionPeriod: 1
+      DeletionProtection: false
+      Tags:
+        - Key: Name
+          Value: !Sub "inv-alerts-${Environment}-pg"
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Week
+          Value: Week2
+
+  # ==================== LAMBDA API (REUSES LEARNER LAB LABROLE) ====================
+  InventoryApiLambda:
+    Type: AWS::Lambda::Function
+    DependsOn: InventoryRDS
+    Properties:
+      FunctionName: !Sub "inv-alerts-${Environment}-api"
+      Description: Inventory Management API (Products, Stock In/Out, Inventory) connected to RDS PostgreSQL
+      Runtime: python3.12
+      Handler: handler.lambda_handler
+      Role: !Sub "arn:aws:iam::${AWS::AccountId}:role/LabRole"
+      Timeout: 15
+      MemorySize: 256
+      Code:
+        S3Bucket: !Ref LambdaCodeS3Bucket
+        S3Key: !Ref LambdaCodeS3Key
+      VpcConfig:
+        SecurityGroupIds:
+          - !Ref LambdaSecurityGroup
+        SubnetIds: !Ref PrivateSubnetIds
+      Environment:
+        Variables:
+          DB_HOST: !GetAtt InventoryRDS.Endpoint.Address
+          DB_PORT: !GetAtt InventoryRDS.Endpoint.Port
+          DB_NAME: !Ref DbName
+          DB_USER: !Ref DbUsername
+          DB_PASSWORD: !Ref DbPassword
+          DB_SSL: "true"
+      Tags:
+        - Key: Name
+          Value: !Sub "inv-alerts-${Environment}-api"
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerId
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Week
+          Value: Week2
+
+  # ==================== API GATEWAY (HTTP API V2) ====================
+  InventoryHttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub "inv-alerts-${Environment}-http-api"
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+      Tags:
+        Project: !Ref ProjectName
+        Owner: !Ref OwnerId
+        Environment: !Ref Environment
+        Week: Week2
+
+  InventoryHttpApiIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref InventoryHttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !Sub "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${InventoryApiLambda.Arn}/invocations"
+      PayloadFormatVersion: "2.0"
+
+  InventoryHttpApiDefaultRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref InventoryHttpApi
+      RouteKey: "$default"
+      Target: !Sub "integrations/${InventoryHttpApiIntegration}"
+
+  InventoryHttpApiStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref InventoryHttpApi
+      StageName: "$default"
+      AutoDeploy: true
+      Tags:
+        Project: !Ref ProjectName
+        Owner: !Ref OwnerId
+        Environment: !Ref Environment
+        Week: Week2
+
+  InventoryApiLambdaPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref InventoryApiLambda
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${InventoryHttpApi}/*"
+
+Outputs:
+  RdsEndpoint:
+    Description: RDS PostgreSQL endpoint address (private)
+    Value: !GetAtt InventoryRDS.Endpoint.Address
+    Export:
+      Name: !Sub "${AWS::StackName}-RdsEndpoint"
+
+  RdsPort:
+    Description: RDS PostgreSQL port
+    Value: !GetAtt InventoryRDS.Endpoint.Port
+
+  RdsSecurityGroupId:
+    Description: Security Group ID for RDS PostgreSQL
+    Value: !Ref RdsSecurityGroup
+
+  LambdaSecurityGroupId:
+    Description: Security Group ID for Lambda API
+    Value: !Ref LambdaSecurityGroup
+
+  LambdaFunctionName:
+    Description: Deployed Lambda API function name
+    Value: !Ref InventoryApiLambda
+
+  ApiEndpointUrl:
+    Description: Public API Gateway HTTP API endpoint URL
+    Value: !GetAtt InventoryHttpApi.ApiEndpoint
+    Export:
+      Name: !Sub "${AWS::StackName}-ApiEndpointUrl"
