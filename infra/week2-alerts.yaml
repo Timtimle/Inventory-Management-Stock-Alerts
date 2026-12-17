@@ -1,0 +1,98 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Week2 stock alert workflow - EventBridge Lambda SNS
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+  PrivateSubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+  LambdaSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+  RdsEndpoint:
+    Type: String
+  DbPassword:
+    Type: String
+    NoEcho: true
+  ArtifactBucket:
+    Type: String
+  NotificationEmail:
+    Type: String
+    Default: ""
+Conditions:
+  HasEmail: !Not [!Equals [!Ref NotificationEmail, ""]]
+Resources:
+  LowStockTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: inv-alerts-dev-low-stock
+  MailSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasEmail
+    Properties:
+      TopicArn: !Ref LowStockTopic
+      Protocol: email
+      Endpoint: !Ref NotificationEmail
+  EndpointSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      VpcId: !Ref VpcId
+      GroupDescription: HTTPS access for alert Lambda to SNS interface endpoint
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          SourceSecurityGroupId: !Ref LambdaSecurityGroupId
+  SnsVpcEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      ServiceName: !Sub "com.amazonaws.${AWS::Region}.sns"
+      VpcEndpointType: Interface
+      VpcId: !Ref VpcId
+      PrivateDnsEnabled: true
+      SubnetIds: !Ref PrivateSubnetIds
+      SecurityGroupIds:
+        - !Ref EndpointSecurityGroup
+  LowStockLambda:
+    Type: AWS::Lambda::Function
+    DependsOn: SnsVpcEndpoint
+    Properties:
+      FunctionName: inv-alerts-dev-low-stock
+      Runtime: python3.12
+      Handler: handler.lambda_handler
+      Role: !Sub "arn:aws:iam::${AWS::AccountId}:role/LabRole"
+      Timeout: 45
+      Code:
+        S3Bucket: !Ref ArtifactBucket
+        S3Key: artifacts/week2/stock-alert.zip
+      VpcConfig:
+        SecurityGroupIds: [!Ref LambdaSecurityGroupId]
+        SubnetIds: !Ref PrivateSubnetIds
+      Environment:
+        Variables:
+          DB_HOST: !Ref RdsEndpoint
+          DB_NAME: inventory
+          DB_USER: invadmin
+          DB_PASSWORD: !Ref DbPassword
+          RDS_CA_BUNDLE: /var/task/global-bundle.pem
+          SNS_TOPIC_ARN: !Ref LowStockTopic
+  AlertSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: rate(15 minutes)
+      State: ENABLED
+      Targets:
+        - Id: ScheduledStockScan
+          Arn: !GetAtt LowStockLambda.Arn
+  SchedulePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref LowStockLambda
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt AlertSchedule.Arn
+Outputs:
+  AlertFunctionName:
+    Value: !Ref LowStockLambda
+  TopicArn:
+    Value: !Ref LowStockTopic
+  ScheduleRuleName:
+    Value: !Ref AlertSchedule
