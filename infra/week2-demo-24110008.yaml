@@ -3,13 +3,17 @@ Description: Inventory low stock demo 24110008 (no database)
 Parameters:
   Email:
     Type: String
-    AllowedPattern: '[^@ ]+@[^@ ]+'
+    Default: ''
+    AllowedPattern: '(^$|[^@ ]+@[^@ ]+)'
+Conditions:
+  Connect: !Not [!Equals [!Ref Email, '']]
 Resources:
   Topic:
     Type: AWS::SNS::Topic
     Properties:
       TopicName: inventory-low-stock-24110008
   Mail:
+    Condition: Connect
     Type: AWS::SNS::Subscription
     Properties:
       Protocol: email
@@ -59,6 +63,7 @@ Resources:
           RetryPolicy:
             MaximumRetryAttempts: 0
   Invoke:
+    Condition: Connect
     Type: AWS::Lambda::Permission
     Properties:
       FunctionName: !Ref Alert

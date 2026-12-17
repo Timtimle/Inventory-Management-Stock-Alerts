@@ -1,16 +1,11 @@
 # Minh chứng tuần 2 – Nguyễn Gia Bảo (24110008)
 
-Lưu ảnh thật từ AWS Learner Lab; trong từng ảnh nên thấy Account ID, Region (us-east-1), thời gian. **Không đưa mật khẩu/secret lên GitHub.**
+Ảnh PNG gốc từ Snipping Tool, chế độ Full screen, 1920 × 1080. Xem [worklog](../../docs/worklog-week2-24110008.md) để đối chiếu mã yêu cầu và kết quả.
 
-- [ ] `01-cloudformation-alerts.png` – Stack EventBridge/Lambda/SNS ở trạng thái CREATE_COMPLETE hoặc UPDATE_COMPLETE và Outputs.
-- [ ] `02-eventbridge-rule.png` – Rule được bật, Target là Lambda `inv-alerts-dev-low-stock`.
-- [ ] `03-alert-lambda.png` – Lambda, Role/VPC/Region, **không mở phần environment variables chứa DB_PASSWORD**.
-- [ ] `04-sns-topic-confirmed.png` – SNS Topic và email subscription `Confirmed`.
-- [ ] `05-lambda-test.png` – Test Lambda `{"dry_run": true}` và test gửi cảnh báo sau khi có sản phẩm tồn thấp.
-- [ ] `06-received-sns-email.png` – Email cảnh báo nhận thật (che thông tin cá nhân nếu cần).
-- [ ] `07-cloudwatch-logs.png` – Log CloudWatch của Lambda cho lần chạy thực tế.
-- [ ] `08-local-unit-tests.png` – Terminal chạy `python -m unittest discover -s tests -p test_week2_alerts.py -v`.
-
-**Lưu ý:** Hạ tầng triển khai trên tài khoản của Khoa thì ảnh thể hiện Account ID của Khoa; không ghi thành ảnh của tài khoản Bảo. Bảo nên tự thao tác, chụp ảnh màn hình và ghi vai trò của mình trong worklog. Nếu deploy trên tài khoản của Bảo, phải xây dựng hạ tầng tương ứng và chỉnh các tham số; không sử dụng ID VPC/RDS của tài khoản Khoa.
-
-**Trạng thái:** Checklist chuẩn bị, chưa xác nhận đã có ảnh hoặc kết quả triển khai.
+- [x] [01-sns-topic.png](01-sns-topic.png) — Topic có 0 subscription.
+- [ ] `02-sns-subscription-confirmed.png` — Chưa đăng ký và xác nhận email.
+- [x] [03-lambda-function.png](03-lambda-function.png) — Tên hàm và ARN.
+- [x] [04-eventbridge-rule.png](04-eventbridge-rule.png) — Rule Disabled và target Lambda.
+- [x] [05-lambda-test.png](05-lambda-test.png) — Kết quả gọi thủ công và MessageId.
+- [ ] `06-sns-email.png` — Chưa nhận email.
+- [x] [07-cloudwatch-logs.png](07-cloudwatch-logs.png) — Log lần gọi thủ công.
