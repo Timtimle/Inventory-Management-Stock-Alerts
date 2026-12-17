@@ -11,6 +11,11 @@ Resources:
   Topic:
     Type: AWS::SNS::Topic
     Properties:
+      Tags:
+        - Key: Project
+          Value: InventoryStockAlerts
+        - Key: Owner
+          Value: '24110008'
       TopicName: inventory-low-stock-24110008
   Mail:
     Condition: Connect
@@ -22,6 +27,11 @@ Resources:
   Alert:
     Type: AWS::Lambda::Function
     Properties:
+      Tags:
+        - Key: Project
+          Value: InventoryStockAlerts
+        - Key: Owner
+          Value: '24110008'
       FunctionName: inventory-low-stock-24110008
       Role: !Sub 'arn:aws:iam::${AWS::AccountId}:role/LabRole'
       Runtime: python3.12
@@ -54,6 +64,11 @@ Resources:
   Schedule:
     Type: AWS::Events::Rule
     Properties:
+      Tags:
+        - Key: Project
+          Value: InventoryStockAlerts
+        - Key: Owner
+          Value: '24110008'
       Name: inventory-low-stock-24110008
       ScheduleExpression: rate(1 minute)
       State: DISABLED
