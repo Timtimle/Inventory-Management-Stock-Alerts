@@ -1,0 +1,67 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Inventory low stock demo 24110008 (no database)
+Parameters:
+  Email:
+    Type: String
+    AllowedPattern: '[^@ ]+@[^@ ]+'
+Resources:
+  Topic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: inventory-low-stock-24110008
+  Mail:
+    Type: AWS::SNS::Subscription
+    Properties:
+      Protocol: email
+      TopicArn: !Ref Topic
+      Endpoint: !Ref Email
+  Alert:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: inventory-low-stock-24110008
+      Role: !Sub 'arn:aws:iam::${AWS::AccountId}:role/LabRole'
+      Runtime: python3.12
+      Handler: index.handler
+      Timeout: 20
+      Environment:
+        Variables:
+          TOPIC: !Ref Topic
+          RULE: inventory-low-stock-24110008
+      Code:
+        ZipFile: |
+          import json
+          import os
+          import boto3
+
+          def handler(event, context):
+              source = event.get("source", "manual")
+              if source == "aws.events":
+                  boto3.client("events").disable_rule(Name=os.environ["RULE"])
+              stock = {"sku": "SKU001", "quantity": 3, "threshold": 5}
+              result = dict(stock, source=source, request=context.aws_request_id)
+              if stock["quantity"] < stock["threshold"]:
+                  response = boto3.client("sns").publish(
+                      TopicArn=os.environ["TOPIC"],
+                      Subject="Inventory low stock - SKU001 (24110008)",
+                      Message=json.dumps(result, indent=2))
+                  result["message_id"] = response["MessageId"]
+              print(json.dumps(result))
+              return result
+  Schedule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: inventory-low-stock-24110008
+      ScheduleExpression: rate(1 minute)
+      State: DISABLED
+      Targets:
+        - Id: StockCheck
+          Arn: !GetAtt Alert.Arn
+          RetryPolicy:
+            MaximumRetryAttempts: 0
+  Invoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Alert
+      Principal: events.amazonaws.com
+      Action: lambda:InvokeFunction
+      SourceArn: !GetAtt Schedule.Arn
