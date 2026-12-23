@@ -23,7 +23,14 @@ Bảo cần bổ sung và xác nhận các khoảng nghiên cứu độc lập v
 
 | Bắt đầu – kết thúc | Khoảng ghi nhận | Công việc | Ảnh và commit đối chiếu |
 |---|---|---|---|
-| 22:17 (mốc ảnh) | — | AI hỗ trợ chụp stack và 10 tài nguyên đã tạo thành công | [Ảnh stack](../evidence/week3-24110008/02-cloudformation-stack.png) |
+| 22:17 (mốc ảnh) | — | AI hỗ trợ chụp stack và 10 tài nguyên đã tạo thành công | [Ảnh stack của lượt đầu](https://github.com/Timtimle/Inventory-Management-Stock-Alerts/blob/17e58b14b5f95d2a73be1fc3bcd0d5065c63f845/evidence/week3-24110008/02-cloudformation-stack.png) |
 | 22:23–22:28 | 5 phút theo taskbar | AI hỗ trợ chụp và rà soát các ảnh AWS và email, lưu cặp báo cáo thật. Đối chiếu với lần kiểm thử đã ghi | [Checklist](../evidence/week3-24110008/CHECKLIST_MINH_CHUNG.md) · 8f72ad4081c08a341777e10023f26a28280768f4 |
 
 Các mốc chụp có độ chính xác đến phút. Khoảng này ghi riêng với thời lượng kiểm thử AWS và giờ nghiên cứu do sinh viên xác nhận.
+
+## Lượt kiểm thử và chụp lại ngày 23/12/2026
+
+| Mốc (UTC+7) | Công việc và kết quả |
+|---|---|
+| 23:14:37–23:18:49 | Tạo lại stack dev bằng template CloudFormation có sẵn. Xác minh 10 tài nguyên, Lambda thủ công và theo lịch, 4 tệp S3, lỗi có kiểm soát và SNS. Rule EventBridge được tắt sau kiểm thử |
+| 23:20:40–23:21:55 | Nguyễn Gia Bảo tự chụp các ảnh được chọn bằng Windows Snipping Tool. Xem [checklist](../evidence/week3-24110008/CHECKLIST_MINH_CHUNG.md) và [kết quả](../evidence/week3-24110008/results.md) |

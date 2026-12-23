@@ -1,5 +1,7 @@
 # Kết quả tuần 3 — Nguyễn Gia Bảo (24110008)
 
+## Lượt kiểm thử đầu
+
 AWS Academy Learner Lab · account `459503953615` · Region `us-east-1` · ngày 23/12/2026, UTC+7.
 
 | Kiểm thử | Kết quả quan sát |
@@ -15,7 +17,7 @@ AWS Academy Learner Lab · account `459503953615` · Region `us-east-1` · ngày
 | Alarm History và SNS | Errors chuyển OK → ALARM lúc 21:32:10. History ghi Successfully executed action tới SNS topic tuần 2. Topic có một email Confirmed. Hộp thư sinh viên nhận thư AWS Notifications về đúng alarm lúc 21:32 |
 | Phục hồi | Lần gọi `{}` tạo hai tệp và trả bốn hàng, request `34866b83-44e6-4f65-a7c8-9bd756b2e009`. Errors trở về OK lúc 21:33:10 |
 | Chi phí | Console Home hiển thị 0,00 USD chi phí tháng hiện tại trước triển khai. Chưa xác minh chi phí sau kiểm thử |
-| Minh chứng | 9 PNG gốc 2560 × 1440 và hai báo cáo mẫu tải từ S3. Xem [checklist](CHECKLIST_MINH_CHUNG.md) |
+| Minh chứng | Hai báo cáo mẫu tải từ S3 trong lượt đầu. Xem [checklist](CHECKLIST_MINH_CHUNG.md) |
 
 | SKU | Tên sản phẩm | Tồn | Ngưỡng | Trạng thái |
 |---|---|---:|---:|---|
@@ -24,16 +26,16 @@ AWS Academy Learner Lab · account `459503953615` · Region `us-east-1` · ngày
 | SKU003 | Wireless Mouse | 0 | 4 | OUT_OF_STOCK |
 | SKU004 | HDMI Adapter | 5 | 5 | IN_STOCK |
 
-## Trạng thái tài nguyên
+CloudFormation xác nhận stack của lượt đầu đã `DELETE_COMPLETE` lúc 22:33:56. [Kế hoạch và bàn giao PostgreSQL](../../docs/plan-week3.md).
 
-| Tài nguyên | Trạng thái |
+## Lượt kiểm thử chụp lại
+
+Ngày 23/12/2026 (UTC+7), cùng tài khoản và Region. Stack dev tạo lúc 23:14:37 và cả 10 tài nguyên đạt `CREATE_COMPLETE`.
+
+| Kiểm thử | Kết quả |
 |---|---|
-| Stack dev | CREATE_COMPLETE, giữ để chụp minh chứng |
-| EventBridge | Disabled sau lượt test |
-| Lambda, quyền gọi, CloudWatch log group | Còn trong stack dev |
-| S3 bucket và bucket policy | Còn trong stack dev, giữ hai định dạng báo cáo |
-| CloudWatch Dashboard và ba alarms | Còn trong stack dev, Errors đã về OK |
-| SNS tuần 2 | Topic và subscription dùng lại vẫn hoạt động |
-| Tệp template staging | Còn trong bucket staging CloudFormation có sẵn |
-
-Đã lưu bộ minh chứng trước khi xóa stack demo, xem checklist. Không triển khai prod hay tạo RDS. [Kế hoạch và bàn giao PostgreSQL](../../docs/plan-week3.md).
+| Lambda và S3 | Lượt gọi thủ công bắt đầu lúc 23:16:16, request `52ed35bd-c70f-4588-9a22-7cb20e071045`, trả 4 dòng dữ liệu. Bucket `inventory-reports-24110008-dev-reports-c62nmhxhyrmn` hiển thị 4 đối tượng gồm một cặp CSV/PDF thủ công và một cặp theo lịch |
+| EventBridge | CloudWatch ghi `source=aws.events` lúc 23:17:20, request `4d44d0f0-b42e-4bec-bd5c-e432a3526737`. Rule 1 phút hiển thị Disabled sau lần chạy |
+| Bảo mật S3 | Versioning Enabled, SSE-S3, Block all public access On, Bucket owner enforced và từ chối truy cập thiếu HTTPS |
+| CloudWatch và SNS | Lỗi có kiểm soát lúc 23:17:32, request `a5e9d798-2e1f-43de-9c94-59457fe388a9`. Errors chuyển OK → ALARM và gửi SNS thành công lúc 23:18:49. Gmail hiển thị thư lúc 23:18. Duration và Throttles hiển thị OK tại thời điểm chụp |
+| Minh chứng | 12 ảnh gốc do Nguyễn Gia Bảo chụp trong khoảng 23:20:40–23:21:55, xem [checklist](CHECKLIST_MINH_CHUNG.md) |
