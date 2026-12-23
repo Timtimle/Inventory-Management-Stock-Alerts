@@ -1,6 +1,6 @@
 # Checklist minh chứng tuần 3 — 24110008
 
-Tài khoản dev `459503953615`, Region `us-east-1`. Các tên dưới đây dành cho ảnh cần chụp. Chưa có ảnh đạt yêu cầu toàn màn hình, vì vậy không có thời điểm chụp để ghi. Các xác minh thực tế qua Console và unit tests nằm trong [kết quả](results.md).
+Tài khoản dev `459503953615`, Region `us-east-1`. Các tên dưới đây dành cho ảnh cần chụp. Chưa có ảnh đạt yêu cầu toàn màn hình, vì vậy không có thời điểm chụp để ghi. Các xác minh thực tế qua Console, nội dung PDF/CSV tải từ S3, email nhận và unit tests nằm trong [kết quả](results.md). Stack được giữ lại để chụp. Hạng mục dọn dẹp sẽ thực hiện sau khi có đủ minh chứng trước khi dọn.
 
 | Tên ảnh dự kiến | Account ID | Region | Ngày giờ chụp | Nội dung cần chứng minh | Kết quả ảnh |
 |---|---|---|---|---|---|
