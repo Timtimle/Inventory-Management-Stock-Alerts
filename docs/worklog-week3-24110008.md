@@ -27,9 +27,9 @@ Ngày 23/12/2026 (UTC+7).
 
 ## Tổng kết
 
-- Tổng thời gian làm việc: khoảng 8 giờ (ước tính do sinh viên xác nhận, bao gồm nghiên cứu, chuẩn bị, triển khai, kiểm thử và hoàn thiện tài liệu).
+- Tổng thời gian làm việc: khoảng 7-8 giờ (bao gồm nghiên cứu, chuẩn bị, triển khai, kiểm thử và hoàn thiện tài liệu).
 - Thời gian có mốc đối chiếu: 16 phút 06 giây và khoảng 5 phút thu thập ảnh lượt đầu; đã nằm trong tổng ước tính trên.
-- Minh chứng: 14 ảnh, gồm 12 ảnh do Nguyễn Gia Bảo tự chụp ở lượt cuối và 2 ảnh giữ từ lượt đầu.
+- Minh chứng: 14 ảnh
 - AI hỗ trợ mã nguồn, cấu hình, kiểm thử, thu thập minh chứng lượt đầu và tài liệu.
 - Dọn dẹp AWS: stack lượt đầu đã xóa thành công. EventBridge lượt cuối đã tắt; việc làm trống S3 và xác minh DELETE_COMPLETE của stack lượt cuối còn chờ.
 
