@@ -1,0 +1,346 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Inventory reports and operational monitoring for 24110008
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, prod]
+  ScheduleState:
+    Type: String
+    Default: DISABLED
+    AllowedValues: [ENABLED, DISABLED]
+  ScheduleExpression:
+    Type: String
+    Default: 'cron(0 0 * * ? *)'
+  ExistingTopicArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:[a-z0-9-]+:sns:[a-z0-9-]+:[0-9]{12}:[A-Za-z0-9_-]+$'
+  AlertEmail:
+    Type: String
+    Default: ''
+    NoEcho: true
+    AllowedPattern: '^$|^[^@\s]+@[^@\s]+\.[^@\s]+$'
+Conditions:
+  ReuseTopic: !Not [!Equals [!Ref ExistingTopicArn, '']]
+  CreateTopic: !Equals [!Ref ExistingTopicArn, '']
+  CreateSubscription: !And [!Condition CreateTopic, !Not [!Equals [!Ref AlertEmail, '']]]
+Resources:
+  Reports:
+    Type: AWS::S3::Bucket
+    Properties:
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      Tags:
+        - Key: Project
+          Value: InventoryStockAlerts
+        - Key: Owner
+          Value: '24110008'
+  ReportsPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Reports
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource: [!GetAtt Reports.Arn, !Sub '${Reports.Arn}/*']
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+  ReportLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/inventory-reports-24110008-${Environment}'
+      RetentionInDays: 7
+      Tags:
+        - Key: Project
+          Value: InventoryStockAlerts
+        - Key: Owner
+          Value: '24110008'
+  Report:
+    Type: AWS::Lambda::Function
+    DependsOn: ReportLogs
+    Properties:
+      FunctionName: !Sub 'inventory-reports-24110008-${Environment}'
+      Role: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/LabRole'
+      Runtime: python3.12
+      Handler: index.handler
+      Timeout: 30
+      Environment:
+        Variables:
+          ENVIRONMENT: !Ref Environment
+          REPORT_BUCKET: !Ref Reports
+      Tags:
+        - Key: Project
+          Value: InventoryStockAlerts
+        - Key: Owner
+          Value: '24110008'
+      Code:
+        # Keep the inline console package in sync with src/lambda_report/handler.py.
+        ZipFile: |
+          import csv
+          import io
+          import json
+          import os
+          import textwrap
+          import unicodedata
+          from datetime import datetime, timezone
+
+
+          FIELDS = ("sku", "name", "quantity", "threshold", "status")
+
+
+          def load_inventory():
+              """Return rows as (sku, name, quantity, threshold) from the configured source."""
+              return [
+                  ("SKU001", "USB-C Cable", 3, 5),
+                  ("SKU002", "Laptop Stand", 18, 5),
+                  ("SKU003", "Wireless Mouse", 0, 4),
+                  ("SKU004", "HDMI Adapter", 5, 5),
+              ]
+
+
+          def report_rows(items):
+              return [
+                  (sku, name, quantity, threshold,
+                   "OUT_OF_STOCK" if quantity == 0 else "LOW_STOCK" if quantity < threshold else "IN_STOCK")
+                  for sku, name, quantity, threshold in sorted(items)
+              ]
+
+
+          def csv_report(rows):
+              output = io.StringIO(newline="")
+              writer = csv.writer(output)
+              writer.writerow(FIELDS)
+              writer.writerows(rows)
+              return output.getvalue().encode("utf-8-sig")
+
+
+          def pdf_report(rows):
+              # Base-14 Courier requires no package or font upload in the Learner Lab.
+              # CSV preserves the original Unicode fields.
+              widths = (16, 25, 10, 10, 14)
+              contents = []
+              for row in rows:
+                  cells = []
+                  for value, width in zip(row, widths):
+                      value = str(value).replace("đ", "d").replace("Đ", "D")
+                      # Remove combining accents before encoding and keep long values on continuation lines.
+                      value = unicodedata.normalize("NFKD", value)
+                      value = "".join(char for char in value if not unicodedata.combining(char))
+                      value = value.encode("ascii", "replace").decode("ascii")
+                      cells.append(textwrap.wrap(value, width=width) or [""])
+                  for index in range(max(map(len, cells))):
+                      contents.append(" ".join(
+                          (cell[index] if index < len(cell) else "").ljust(width)
+                          for cell, width in zip(cells, widths)
+                      ))
+
+              pages = [contents[index:index + 45] for index in range(0, len(contents), 45)] or [[]]
+              objects = [b"<< /Type /Catalog /Pages 2 0 R >>", b"",
+                         b"<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>"]
+              page_refs = []
+              for page_number, page_lines in enumerate(pages, 1):
+                  page_id = len(objects) + 1
+                  page_refs.append(f"{page_id} 0 R")
+                  lines = [f"Inventory stock report | Page {page_number}/{len(pages)}", "",
+                           "SKU              Product                   Quantity   Threshold  Status",
+                           "-" * 79, *page_lines]
+                  escaped = [line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)") for line in lines]
+                  commands = "BT /F1 10 Tf 12 TL 36 752 Td\n"
+                  commands += "\n".join(f"({line}) Tj T*" for line in escaped) + "\nET"
+                  stream = commands.encode("ascii")
+                  objects.extend([
+                      (f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+                       f"/Resources << /Font << /F1 3 0 R >> >> /Contents {page_id + 1} 0 R >>").encode(),
+                      f"<< /Length {len(stream)} >>\nstream\n".encode() + stream + b"\nendstream",
+                  ])
+              objects[1] = f"<< /Type /Pages /Count {len(pages)} /Kids [{' '.join(page_refs)}] >>".encode()
+              pdf = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+              offsets = [0]
+              for number, obj in enumerate(objects, 1):
+                  offsets.append(len(pdf))
+                  pdf.extend(f"{number} 0 obj\n".encode() + obj + b"\nendobj\n")
+              xref = len(pdf)
+              pdf.extend(f"xref\n0 {len(offsets)}\n0000000000 65535 f \n".encode())
+              for offset in offsets[1:]:
+                  pdf.extend(f"{offset:010d} 00000 n \n".encode())
+              pdf.extend(f"trailer\n<< /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode())
+              return bytes(pdf)
+
+
+          def handler(event, context):
+              import boto3
+
+              scheduled = event.get("source") == "aws.events"
+              if (os.environ["ENVIRONMENT"] == "dev" and not scheduled
+                      and event.get("force_error") is True):
+                  raise RuntimeError("Controlled dev monitoring test")
+              rows = report_rows(load_inventory())
+              timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+              prefix = f"reports/{timestamp}-{context.aws_request_id}"
+              bucket = os.environ["REPORT_BUCKET"]
+              s3 = boto3.client("s3")
+              reports = {
+                  "csv": (csv_report(rows), "text/csv; charset=utf-8"),
+                  "pdf": (pdf_report(rows), "application/pdf"),
+              }
+              keys = {}
+              for format_name, (body, content_type) in reports.items():
+                  key = f"{prefix}.{format_name}"
+                  s3.put_object(Bucket=bucket, Key=key, Body=body, ContentType=content_type,
+                                ServerSideEncryption="AES256")
+                  keys[format_name] = key
+              result = {
+                  "source": "aws.events" if scheduled else "manual",
+                  "event_id": event.get("id") if scheduled else None,
+                  "request_id": context.aws_request_id,
+                  "bucket": bucket,
+                  "rows": len(rows),
+                  "keys": keys,
+              }
+              print(json.dumps(result))
+              return result
+  Schedule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: !Sub 'inventory-reports-24110008-${Environment}'
+      ScheduleExpression: !Ref ScheduleExpression
+      State: !Ref ScheduleState
+      Targets:
+        - Id: Report
+          Arn: !GetAtt Report.Arn
+          RetryPolicy:
+            MaximumRetryAttempts: 0
+      Tags:
+        - Key: Project
+          Value: InventoryStockAlerts
+        - Key: Owner
+          Value: '24110008'
+  AllowEventBridge:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Report
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt Schedule.Arn
+  Topic:
+    Type: AWS::SNS::Topic
+    Condition: CreateTopic
+    Properties:
+      TopicName: !Sub 'inventory-reports-24110008-${Environment}-ops'
+      Tags:
+        - Key: Project
+          Value: InventoryStockAlerts
+        - Key: Owner
+          Value: '24110008'
+  Subscription:
+    Type: AWS::SNS::Subscription
+    Condition: CreateSubscription
+    Properties:
+      Protocol: email
+      TopicArn: !Ref Topic
+      Endpoint: !Ref AlertEmail
+  ErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'inventory-reports-24110008-${Environment}-errors'
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Report
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !If [ReuseTopic, !Ref ExistingTopicArn, !Ref Topic]
+      Tags:
+        - Key: Project
+          Value: InventoryStockAlerts
+        - Key: Owner
+          Value: '24110008'
+  ThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'inventory-reports-24110008-${Environment}-throttles'
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Report
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !If [ReuseTopic, !Ref ExistingTopicArn, !Ref Topic]
+      Tags:
+        - Key: Project
+          Value: InventoryStockAlerts
+        - Key: Owner
+          Value: '24110008'
+  DurationAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'inventory-reports-24110008-${Environment}-duration'
+      Namespace: AWS/Lambda
+      MetricName: Duration
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Report
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 10000
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !If [ReuseTopic, !Ref ExistingTopicArn, !Ref Topic]
+      Tags:
+        - Key: Project
+          Value: InventoryStockAlerts
+        - Key: Owner
+          Value: '24110008'
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub '${AWS::Region}-inventory-reports-24110008-${Environment}'
+      DashboardBody: !Sub |
+        {"widgets":[
+          {"type":"metric","x":0,"y":0,"width":12,"height":6,"properties":{"title":"Invocations, errors and throttles","region":"${AWS::Region}","period":60,"stat":"Sum","metrics":[["AWS/Lambda","Invocations","FunctionName","${Report}",{"id":"inv"}],[".","Errors",".",".",{"id":"err"}],[".","Throttles",".","."]]}},
+          {"type":"metric","x":12,"y":0,"width":12,"height":6,"properties":{"title":"Duration (ms)","region":"${AWS::Region}","period":60,"stat":"Maximum","metrics":[["AWS/Lambda","Duration","FunctionName","${Report}"]]}},
+          {"type":"metric","x":0,"y":6,"width":12,"height":6,"properties":{"title":"Error rate (%)","region":"${AWS::Region}","period":60,"stat":"Sum","metrics":[["AWS/Lambda","Invocations","FunctionName","${Report}",{"id":"inv","visible":false}],[".","Errors",".",".",{"id":"err","visible":false}],[{"expression":"IF(inv>0,100*err/inv,0)","id":"rate","label":"Error rate (%)"}]]}}
+        ]}
+Outputs:
+  Bucket:
+    Value: !Ref Reports
+  Function:
+    Value: !Ref Report
+  Rule:
+    Value: !Ref Schedule
+  DashboardName:
+    Value: !Ref Dashboard
+  AlertTopicArn:
+    Value: !If [ReuseTopic, !Ref ExistingTopicArn, !Ref Topic]
