@@ -9,7 +9,7 @@ Ngày 23/12/2026, UTC+7. Phân công 3 giờ báo cáo, 3 giờ giám sát và 2
 
 Tổng hai khoảng phiên đầu có mốc đối chiếu là **4 phút 39 giây có AI hỗ trợ**. AI hỗ trợ nghiên cứu cấu hình, đọc repo, viết mã, unit tests, thao tác Console và tài liệu. Phiên đầu dừng ở giai đoạn xác minh tài nguyên theo yêu cầu của người dùng. Phiên tiếp theo tiếp tục kiểm thử trên cùng stack.
 
-Bảo cần bổ sung và xác nhận các khoảng nghiên cứu độc lập về EventBridge/S3, CloudWatch/SNS, IaC, thời gian trao đổi với Khoa và thời gian thực tế sau các mốc trên nếu có. Mỗi mục cần giờ bắt đầu, kết thúc, kết quả và liên kết bằng chứng tương ứng.
+Các khoảng nghiên cứu độc lập và thời gian làm việc ngoài các mốc ghi nhận được tổng hợp theo ước tính của sinh viên ở cuối worklog.
 
 ## Phiên kiểm thử AWS tiếp theo
 
@@ -49,6 +49,6 @@ Các mốc chụp có độ chính xác đến phút. Khoảng này ghi riêng v
 
 Cộng các khoảng có mốc đến giây được **16 phút 06 giây**, cộng thêm khoảng **5 phút** chụp ảnh lượt đầu. Đây là các khoảng quan sát có mốc đầu và cuối, gồm thao tác của Bảo, thao tác có AI hỗ trợ và thời gian AWS xử lý. Các ảnh đứng riêng ở 22:17 và 23:01 chỉ xác nhận thời điểm.
 
-**Thời gian nghiên cứu cần Bảo xác nhận** gồm EventBridge/S3, CloudWatch/SNS, IaC và trao đổi với Khoa. Chưa có mốc đầu/cuối để cộng các mục này. Phân bổ 3 giờ + 3 giờ + 2 giờ là kế hoạch.
+**Tổng thời gian làm việc tuần 3 do Nguyễn Gia Bảo tự xác nhận (ước tính): khoảng 8 giờ**, bao gồm thời gian nghiên cứu, chuẩn bị, triển khai và kiểm thử có AI hỗ trợ, đối chiếu kết quả, thu thập minh chứng và hoàn thiện tài liệu. Tổng này đã bao gồm các khoảng có mốc đối chiếu nêu trên, không cộng thêm lần nữa. Phân bổ 3 giờ + 3 giờ + 2 giờ là kế hoạch; chưa có nhật ký bắt đầu/kết thúc riêng cho toàn bộ thời gian còn lại, nên không thể xác minh độc lập đủ 8 giờ.
 
 Phiên hoàn thiện tài liệu không truy cập được phiên AWS. Trạng thái xác minh gần nhất của rule EventBridge là `Disabled` (ảnh chụp lúc 23:21:09). Việc làm trống bucket demo của lượt cuối, bao gồm các phiên bản và delete marker, và trạng thái `DELETE_COMPLETE` của stack lượt cuối vẫn chờ xác minh.
