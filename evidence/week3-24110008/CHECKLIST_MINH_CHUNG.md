@@ -22,3 +22,5 @@ AWS account `459503953615`, Region `us-east-1`. Các ảnh PNG gốc 2560 × 144
 Ảnh 13b giữ từ lượt kiểm thử đầu. Ảnh Gmail chụp lúc 23:21:45 hiển thị thư mới nhận lúc 23:18 và có hộp nhắc bật thông báo. Ảnh 14 ghi kết quả dọn bucket của lượt đầu. CloudFormation xác nhận stack của lượt đó đã `DELETE_COMPLETE` lúc 22:33:56 (UTC+7).
 
 Báo cáo gốc từ lượt kiểm thử đầu · [PDF](sample-inventory-report.pdf) · [CSV](sample-inventory-report.csv).
+
+Đối chiếu bộ 14 ảnh với kết quả kiểm thử gồm 12 ảnh lượt cuối và hai ảnh lượt đầu. Ảnh 14 chỉ minh chứng cho bucket lượt đầu. Phiên hoàn thiện tài liệu không truy cập được phiên AWS. Trạng thái xác minh gần nhất của rule EventBridge là `Disabled` (ảnh chụp lúc 23:21:09). Việc làm trống bucket demo của lượt cuối, bao gồm các phiên bản và delete marker, và trạng thái `DELETE_COMPLETE` của stack lượt cuối vẫn chờ xác minh.

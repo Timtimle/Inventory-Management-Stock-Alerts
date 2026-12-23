@@ -34,3 +34,21 @@ Các mốc chụp có độ chính xác đến phút. Khoảng này ghi riêng v
 |---|---|
 | 23:14:37–23:18:49 | Tạo lại stack dev bằng template CloudFormation có sẵn. Xác minh 10 tài nguyên, Lambda thủ công và theo lịch, 4 tệp S3, lỗi có kiểm soát và SNS. Rule EventBridge được tắt sau kiểm thử |
 | 23:20:40–23:21:55 | Nguyễn Gia Bảo tự chụp các ảnh được chọn bằng Windows Snipping Tool. Xem [checklist](../evidence/week3-24110008/CHECKLIST_MINH_CHUNG.md) và [kết quả](../evidence/week3-24110008/results.md) |
+
+## Tổng hợp thời gian có mốc đối chiếu
+
+| Khoảng giờ (UTC+7) | Thời lượng | Căn cứ |
+|---|---:|---|
+| 21:13:16–21:17:04 | 3 phút 48 giây | Mốc phiên chuẩn bị và kiểm thử cục bộ |
+| 21:18:20–21:19:11 | 51 giây | Mốc staging và CloudFormation lượt đầu |
+| 21:27:47–21:33:10 | 5 phút 23 giây | Lambda và Alarm History lượt đầu |
+| 22:23–22:28 | Khoảng 5 phút | Taskbar trong bộ ảnh lượt đầu |
+| 22:33:19–22:33:56 | 37 giây | Các sự kiện xóa tài nguyên và stack lượt đầu |
+| 23:14:37–23:18:49 | 4 phút 12 giây | Mốc tạo stack và gửi cảnh báo lượt cuối |
+| 23:20:40–23:21:55 | 1 phút 15 giây | Tên tệp gốc của ảnh đầu và ảnh cuối được chọn, do Bảo chụp |
+
+Cộng các khoảng có mốc đến giây được **16 phút 06 giây**, cộng thêm khoảng **5 phút** chụp ảnh lượt đầu. Đây là các khoảng quan sát có mốc đầu và cuối, gồm thao tác của Bảo, thao tác có AI hỗ trợ và thời gian AWS xử lý. Các ảnh đứng riêng ở 22:17 và 23:01 chỉ xác nhận thời điểm.
+
+**Thời gian nghiên cứu cần Bảo xác nhận** gồm EventBridge/S3, CloudWatch/SNS, IaC và trao đổi với Khoa. Chưa có mốc đầu/cuối để cộng các mục này. Phân bổ 3 giờ + 3 giờ + 2 giờ là kế hoạch.
+
+Phiên hoàn thiện tài liệu không truy cập được phiên AWS. Trạng thái xác minh gần nhất của rule EventBridge là `Disabled` (ảnh chụp lúc 23:21:09). Việc làm trống bucket demo của lượt cuối, bao gồm các phiên bản và delete marker, và trạng thái `DELETE_COMPLETE` của stack lượt cuối vẫn chờ xác minh.

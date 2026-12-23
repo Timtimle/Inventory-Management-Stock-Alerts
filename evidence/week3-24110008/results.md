@@ -37,5 +37,12 @@ Ngày 23/12/2026 (UTC+7), cùng tài khoản và Region. Stack dev tạo lúc 23
 | Lambda và S3 | Lượt gọi thủ công bắt đầu lúc 23:16:16, request `52ed35bd-c70f-4588-9a22-7cb20e071045`, trả 4 dòng dữ liệu. Bucket `inventory-reports-24110008-dev-reports-c62nmhxhyrmn` hiển thị 4 đối tượng gồm một cặp CSV/PDF thủ công và một cặp theo lịch |
 | EventBridge | CloudWatch ghi `source=aws.events` lúc 23:17:20, request `4d44d0f0-b42e-4bec-bd5c-e432a3526737`. Rule 1 phút hiển thị Disabled sau lần chạy |
 | Bảo mật S3 | Versioning Enabled, SSE-S3, Block all public access On, Bucket owner enforced và từ chối truy cập thiếu HTTPS |
-| CloudWatch và SNS | Lỗi có kiểm soát lúc 23:17:32, request `a5e9d798-2e1f-43de-9c94-59457fe388a9`. Errors chuyển OK → ALARM và gửi SNS thành công lúc 23:18:49. Gmail hiển thị thư lúc 23:18. Duration và Throttles hiển thị OK tại thời điểm chụp |
+| CloudWatch và SNS | Lỗi có kiểm soát lúc 23:17:32, request `a5e9d798-2e1f-43de-9c94-59457fe388a9`. Errors chuyển OK → ALARM và gửi SNS thành công lúc 23:18:49. Gmail hiển thị thư lúc 23:18. Ảnh email lưu trong checklist thuộc lượt đầu. Duration và Throttles hiển thị OK tại thời điểm chụp |
 | Minh chứng | 12 ảnh gốc do Nguyễn Gia Bảo chụp trong khoảng 23:20:40–23:21:55, xem [checklist](CHECKLIST_MINH_CHUNG.md) |
+
+### Trạng thái dọn dẹp lượt cuối
+
+- Stack `inventory-reports-24110008-dev`, ID `f33d8160-feeb-11f1-8f20-0effe789a717`.
+- Bucket `inventory-reports-24110008-dev-reports-c62nmhxhyrmn`.
+- Phiên hoàn thiện tài liệu không truy cập được phiên AWS. Trạng thái xác minh gần nhất của rule EventBridge là `Disabled` (ảnh chụp lúc 23:21:09). Việc làm trống bucket demo của lượt cuối, bao gồm các phiên bản và delete marker, và trạng thái `DELETE_COMPLETE` của stack lượt cuối vẫn chờ xác minh.
+- Phạm vi dọn dẹp chỉ gồm tài nguyên demo của stack trên. Tài nguyên tuần 1, tuần 2 và SNS dùng chung nằm ngoài phạm vi.
