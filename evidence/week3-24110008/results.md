@@ -15,7 +15,7 @@ AWS Academy Learner Lab · account `459503953615` · Region `us-east-1` · ngày
 | Alarm History và SNS | Errors chuyển OK → ALARM lúc 21:32:10. History ghi Successfully executed action tới SNS topic tuần 2. Topic có một email Confirmed. Hộp thư sinh viên nhận thư AWS Notifications về đúng alarm lúc 21:32 |
 | Phục hồi | Lần gọi `{}` tạo hai tệp và trả bốn hàng, request `34866b83-44e6-4f65-a7c8-9bd756b2e009`. Errors trở về OK lúc 21:33:10 |
 | Chi phí | Console Home hiển thị 0,00 USD chi phí tháng hiện tại trước triển khai. Chưa xác minh chi phí sau kiểm thử |
-| Minh chứng | 0 ảnh toàn màn hình hợp lệ. Windows chặn chuyển tab khi phát hiện thao tác của người dùng trên Chrome. Console và email đã xác minh trực tiếp |
+| Minh chứng | 9 PNG gốc 2560 × 1440 và hai báo cáo mẫu tải từ S3. Xem [checklist](CHECKLIST_MINH_CHUNG.md) |
 
 | SKU | Tên sản phẩm | Tồn | Ngưỡng | Trạng thái |
 |---|---|---:|---:|---|
@@ -36,4 +36,4 @@ AWS Academy Learner Lab · account `459503953615` · Region `us-east-1` · ngày
 | SNS tuần 2 | Topic và subscription dùng lại vẫn hoạt động |
 | Tệp template staging | Còn trong bucket staging CloudFormation có sẵn |
 
-Chưa xóa tài nguyên demo vì chưa đủ ảnh. Không triển khai prod hay tạo RDS. [Kế hoạch và bàn giao PostgreSQL](../../docs/plan-week3.md).
+Đã lưu bộ minh chứng trước khi xóa stack demo, xem checklist. Không triển khai prod hay tạo RDS. [Kế hoạch và bàn giao PostgreSQL](../../docs/plan-week3.md).

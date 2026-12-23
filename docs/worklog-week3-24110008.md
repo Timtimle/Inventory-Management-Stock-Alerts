@@ -18,3 +18,12 @@ Bảo cần bổ sung và xác nhận các khoảng nghiên cứu độc lập v
 | 21:27:47–21:33:10 | 5 phút 23 giây | AI hỗ trợ chạy Lambda, kiểm tra PDF/CSV tải từ S3, theo dõi hai lượt EventBridge, gây lỗi có kiểm soát, xác nhận SNS/email và Lambda phục hồi. Các mốc đầu/cuối dựa trên lượt Lambda và Alarm History | Chưa có ảnh desktop đạt yêu cầu | dc636f1c482ab25db102094feb81ab02df2e5e48 · [Kết quả phiên này](../evidence/week3-24110008/results.md) |
 
 **Tổng thời gian có mốc đối chiếu qua hai phiên là 10 phút 02 giây.** Số này chỉ cộng các cửa sổ quan sát đã ghi, không quy đổi thành thời lượng nghiên cứu của sinh viên.
+
+## Thu thập minh chứng trên một màn hình
+
+| Bắt đầu – kết thúc | Khoảng ghi nhận | Công việc | Ảnh và commit đối chiếu |
+|---|---|---|---|
+| 22:17 (mốc ảnh) | — | AI hỗ trợ chụp stack và 10 tài nguyên đã tạo thành công | [Ảnh stack](../evidence/week3-24110008/02-cloudformation-stack.png) |
+| 22:23–22:28 | 5 phút theo taskbar | AI hỗ trợ chụp và rà soát các ảnh AWS và email, lưu cặp báo cáo thật. Đối chiếu với lần kiểm thử đã ghi | [Checklist](../evidence/week3-24110008/CHECKLIST_MINH_CHUNG.md) · 8f72ad4081c08a341777e10023f26a28280768f4 |
+
+Các mốc chụp có độ chính xác đến phút. Khoảng này ghi riêng với thời lượng kiểm thử AWS và giờ nghiên cứu do sinh viên xác nhận.

@@ -1,0 +1,5 @@
+﻿sku,name,quantity,threshold,status
+SKU001,USB-C Cable,3,5,LOW_STOCK
+SKU002,Laptop Stand,18,5,IN_STOCK
+SKU003,Wireless Mouse,0,4,OUT_OF_STOCK
+SKU004,HDMI Adapter,5,5,IN_STOCK
