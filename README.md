@@ -1,29 +1,29 @@
 # Inventory Management System with Stock Alerts
 
-Đồ án môn Điện toán đám mây, học kỳ 1, đợt 2 (2026–2027).
+Cloud Computing course project, Semester 1, Session 2 (2026–2027).
 
-**Giảng viên:** Huỳnh Xuân Phụng
+**Lecturer:** Huỳnh Xuân Phụng
 
-**Thành viên:**
+**Team Members:**
 - Nguyễn Gia Bảo – 24110008
 - Mai Anh Khoa – 24110027
 
-## Tổng quan
+## Overview
 
-Hệ thống quản lý nhập xuất kho, theo dõi tồn kho và cảnh báo khi số lượng sản phẩm xuống dưới ngưỡng. Hệ thống được thiết kế trên AWS, sử dụng PostgreSQL, các dịch vụ xử lý theo lịch và S3 để lưu báo cáo định kỳ.
+An inventory management system for stock receipts and issues, inventory tracking, and low-stock alerts. The system is designed for AWS, using PostgreSQL, scheduled processing services, and Amazon S3 to store periodic reports.
 
-## Tiến độ thực hiện
+## Project Progress
 
-- [Tuần 1 – Nghiên cứu, thiết kế và chuẩn bị hạ tầng](https://github.com/Timtimle/Inventory-Management-Stock-Alerts/tree/week1)
-- Tuần 2 – Triển khai backend và cơ sở dữ liệu
-- Tuần 3 – Cảnh báo, báo cáo và giám sát
-- Tuần 4 – Kiểm thử, khôi phục và hoàn thiện
+- [Week 1 – Research, design, and infrastructure preparation](https://github.com/Timtimle/Inventory-Management-Stock-Alerts/tree/week1)
+- Week 2 – Backend and database implementation
+- Week 3 – Alerts, reporting, and monitoring
+- Week 4 – Testing, recovery, and finalization
 
-## Tài liệu
+## Documentation
 
-- [Báo cáo tuần 1](docs/BaoCaoTuan1.docx)
-- [Phân công công việc](docs/phancongtuan1.md)
-- [Thiết kế kiến trúc](docs/architecture-design.md)
-- [Sơ đồ hệ thống](docs/inventory-aws-native.drawio.png)
-- [Hạ tầng CloudFormation](infra/foundation-vpc-s3.yaml)
-- [Minh chứng AWS](evidence/)
+- [Week 1 report](docs/BaoCaoTuan1.docx)
+- [Task allocation](docs/phancongtuan1.md)
+- [Architecture design](docs/architecture-design.md)
+- [System diagram](docs/inventory-aws-native.drawio.png)
+- [CloudFormation infrastructure](infra/foundation-vpc-s3.yaml)
+- [AWS deployment evidence](evidence/)
