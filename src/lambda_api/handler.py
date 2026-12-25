@@ -70,7 +70,10 @@ def _get_connection():
     """Create a PostgreSQL connection using environment variables."""
     use_ssl = os.environ.get("DB_SSL", "true").lower() == "true"
     ssl_context = None
-    if use_ssl:
+    ca_bundle = os.environ.get("RDS_CA_BUNDLE")
+    if ca_bundle:
+        ssl_context = ssl.create_default_context(cafile=ca_bundle)
+    elif use_ssl:
         ssl_context = ssl.create_default_context()
         ssl_context.check_hostname = False
         ssl_context.verify_mode = ssl.CERT_NONE
@@ -120,9 +123,13 @@ def _handle_health() -> dict[str, Any]:
     conn = _get_connection()
     try:
         cur = conn.cursor()
-        cur.execute("SELECT 1;")
-        cur.fetchone()
-        return _response(200, {"status": "ok", "db": "connected"})
+        cur.execute("SELECT ssl, version FROM pg_stat_ssl WHERE pid = pg_backend_pid();")
+        row = cur.fetchone() or (False, None)
+        return _response(200, {
+            "status": "ok", "db": "connected",
+            "tls": {"active": bool(row[0]), "version": row[1],
+                    "ca_verified": bool(os.environ.get("RDS_CA_BUNDLE"))},
+        })
     finally:
         conn.close()
 
@@ -135,6 +142,36 @@ def _handle_init_db() -> dict[str, Any]:
             cur.execute(stmt)
         conn.commit()
         return _response(200, {"message": "Database schema initialized successfully."})
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+REPORT_READER = "inv_report_reader"
+_READER_PASSWORD_CHARS = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
+
+
+def _handle_create_report_reader(body: dict[str, Any]) -> dict[str, Any]:
+    """Create or rotate the read-only login used by the week 3 report Lambda."""
+    password = body.get("password") or ""
+    # CREATE ROLE cannot take bind parameters, so only allow a strict alphabet.
+    if not (16 <= len(password) <= 64) or not set(password) <= _READER_PASSWORD_CHARS:
+        return _response(400, {"error": "password must be 16-64 letters or digits"})
+
+    conn = _get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT 1 FROM pg_roles WHERE rolname = %s;", (REPORT_READER,))
+        verb = "ALTER" if cur.fetchone() else "CREATE"
+        cur.execute(f"{verb} ROLE {REPORT_READER} WITH LOGIN PASSWORD '{password}';")
+        cur.execute(f"GRANT CONNECT ON DATABASE {os.environ.get('DB_NAME', 'inventory')} TO {REPORT_READER};")
+        cur.execute(f"GRANT USAGE ON SCHEMA public TO {REPORT_READER};")
+        cur.execute(f"GRANT SELECT ON products, inventory TO {REPORT_READER};")
+        conn.commit()
+        return _response(200, {"role": REPORT_READER, "action": verb.lower(),
+                               "grants": ["SELECT products", "SELECT inventory"]})
     except Exception:
         conn.rollback()
         raise
@@ -346,6 +383,8 @@ def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
             return _handle_health()
         if method == "POST" and path == "/admin/init-db":
             return _handle_init_db()
+        if method == "POST" and path == "/admin/report-reader":
+            return _handle_create_report_reader(body)
         if method == "GET" and path == "/products":
             return _handle_list_products()
         if method == "POST" and path == "/products":

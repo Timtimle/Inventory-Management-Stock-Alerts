@@ -7,6 +7,10 @@ Description: >
   Constraints: us-east-1/us-west-2 only, no new IAM users/roles (reuses Learner Lab LabRole).
 
 Parameters:
+  EnableWeek3:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
   Environment:
     Type: String
     Default: dev
@@ -80,8 +84,51 @@ Parameters:
 
 Conditions:
   IsMultiAZ: !Equals [!Ref DbMultiAZ, "true"]
+  Week3: !Equals [!Ref EnableWeek3, "true"]
 
 Resources:
+  InventoryDbParameters:
+    Type: AWS::RDS::DBParameterGroup
+    Condition: Week3
+    Properties:
+      Description: Require TLS for PostgreSQL inventory connections
+      Family: postgres16
+      Parameters:
+        rds.force_ssl: "1"
+
+  InventoryDbCpuAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Week3
+    Properties:
+      AlarmDescription: RDS CPU exceeds 80 percent over two five-minute periods
+      Namespace: AWS/RDS
+      MetricName: CPUUtilization
+      Dimensions:
+        - Name: DBInstanceIdentifier
+          Value: !Ref InventoryRDS
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 80
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: missing
+
+  InventoryDbStorageAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: Week3
+    Properties:
+      AlarmDescription: RDS free storage falls below 2 GiB
+      Namespace: AWS/RDS
+      MetricName: FreeStorageSpace
+      Dimensions:
+        - Name: DBInstanceIdentifier
+          Value: !Ref InventoryRDS
+      Statistic: Minimum
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 2147483648
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: missing
   # ==================== SECURITY GROUPS ====================
   LambdaSecurityGroup:
     Type: AWS::EC2::SecurityGroup
@@ -168,7 +215,8 @@ Resources:
         - !Ref RdsSecurityGroup
       PubliclyAccessible: false
       MultiAZ: !If [IsMultiAZ, true, false]
-      BackupRetentionPeriod: 1
+      BackupRetentionPeriod: !If [Week3, 7, 1]
+      DBParameterGroupName: !If [Week3, !Ref InventoryDbParameters, !Ref AWS::NoValue]
       DeletionProtection: false
       Tags:
         - Key: Name
@@ -209,6 +257,7 @@ Resources:
           DB_USER: !Ref DbUsername
           DB_PASSWORD: !Ref DbPassword
           DB_SSL: "true"
+          RDS_CA_BUNDLE: !If [Week3, /var/task/global-bundle.pem, !Ref AWS::NoValue]
       Tags:
         - Key: Name
           Value: !Sub "inv-alerts-${Environment}-api"
@@ -227,15 +276,12 @@ Resources:
     Properties:
       Name: !Sub "inv-alerts-${Environment}-http-api"
       ProtocolType: HTTP
-      CorsConfiguration:
-        AllowOrigins:
-          - "*"
-        AllowMethods:
-          - GET
-          - POST
-          - OPTIONS
-        AllowHeaders:
-          - Content-Type
+      CorsConfiguration: !If
+        - Week3
+        - !Ref AWS::NoValue
+        - AllowOrigins: ["*"]
+          AllowMethods: [GET, POST, OPTIONS]
+          AllowHeaders: [Content-Type]
       Tags:
         Project: !Ref ProjectName
         Owner: !Ref OwnerId
@@ -255,6 +301,7 @@ Resources:
     Properties:
       ApiId: !Ref InventoryHttpApi
       RouteKey: "$default"
+      AuthorizationType: !If [Week3, AWS_IAM, NONE]
       Target: !Sub "integrations/${InventoryHttpApiIntegration}"
 
   InventoryHttpApiStage:
@@ -263,6 +310,11 @@ Resources:
       ApiId: !Ref InventoryHttpApi
       StageName: "$default"
       AutoDeploy: true
+      DefaultRouteSettings: !If
+        - Week3
+        - ThrottlingRateLimit: 10
+          ThrottlingBurstLimit: 20
+        - !Ref AWS::NoValue
       Tags:
         Project: !Ref ProjectName
         Owner: !Ref OwnerId

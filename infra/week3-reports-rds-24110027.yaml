@@ -1,0 +1,182 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Week 3 (24110027) - inventory report Lambda reading the private RDS PostgreSQL
+  with a read-only login, writing CSV/PDF to a private S3 bucket via an S3 gateway endpoint.
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, prod]
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+  PrivateSubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+  PrivateRouteTableId:
+    Type: String
+    AllowedPattern: '^rtb-[0-9a-f]+$'
+  LambdaSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+    Description: Backend Lambda SG, the only source allowed into the RDS SG on 5432
+  RdsEndpoint:
+    Type: String
+  DbName:
+    Type: String
+    Default: inventory
+  ReaderPassword:
+    Type: String
+    NoEcho: true
+    AllowedPattern: '^[A-Za-z0-9]{16,64}$'
+  ArtifactBucket:
+    Type: String
+  ArtifactKey:
+    Type: String
+  ScheduleState:
+    Type: String
+    Default: DISABLED
+    AllowedValues: [ENABLED, DISABLED]
+  ScheduleExpression:
+    Type: String
+    Default: 'cron(0 0 * * ? *)'
+  AlarmTopicArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:[a-z0-9-]+:sns:[a-z0-9-]+:[0-9]{12}:[A-Za-z0-9_-]+$'
+Conditions:
+  HasAlarmTopic: !Not [!Equals [!Ref AlarmTopicArn, '']]
+Resources:
+  Reports:
+    Type: AWS::S3::Bucket
+    Properties:
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      Tags:
+        - Key: Project
+          Value: InventoryStockAlerts
+        - Key: Owner
+          Value: '24110027'
+        - Key: Week
+          Value: Week3
+  ReportsPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Reports
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource: [!GetAtt Reports.Arn, !Sub '${Reports.Arn}/*']
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+  # Private subnets have no NAT; this endpoint is the Lambda's only path to S3.
+  ReportsS3Endpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      ServiceName: !Sub 'com.amazonaws.${AWS::Region}.s3'
+      VpcEndpointType: Gateway
+      VpcId: !Ref VpcId
+      RouteTableIds: [!Ref PrivateRouteTableId]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: '*'
+            Action: s3:PutObject
+            Resource: !Sub '${Reports.Arn}/reports/*'
+  ReportLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/inventory-reports-rds-24110027-${Environment}'
+      RetentionInDays: 7
+  Report:
+    Type: AWS::Lambda::Function
+    DependsOn: [ReportLogs, ReportsS3Endpoint]
+    Properties:
+      FunctionName: !Sub 'inventory-reports-rds-24110027-${Environment}'
+      Role: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/LabRole'
+      Runtime: python3.12
+      Handler: rds_report.lambda_handler
+      Timeout: 30
+      MemorySize: 256
+      Code:
+        S3Bucket: !Ref ArtifactBucket
+        S3Key: !Ref ArtifactKey
+      VpcConfig:
+        SecurityGroupIds: [!Ref LambdaSecurityGroupId]
+        SubnetIds: !Ref PrivateSubnetIds
+      Environment:
+        Variables:
+          ENVIRONMENT: !Ref Environment
+          REPORT_BUCKET: !Ref Reports
+          DB_HOST: !Ref RdsEndpoint
+          DB_NAME: !Ref DbName
+          DB_USER: inv_report_reader
+          DB_PASSWORD: !Ref ReaderPassword
+          RDS_CA_BUNDLE: /var/task/global-bundle.pem
+      Tags:
+        - Key: Project
+          Value: InventoryStockAlerts
+        - Key: Owner
+          Value: '24110027'
+        - Key: Week
+          Value: Week3
+  Schedule:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: Daily inventory report from RDS (24110027)
+      ScheduleExpression: !Ref ScheduleExpression
+      State: !Ref ScheduleState
+      Targets:
+        - Id: RdsInventoryReport
+          Arn: !GetAtt Report.Arn
+  SchedulePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Report
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt Schedule.Arn
+  ReportErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'inventory-reports-rds-24110027-${Environment}-errors'
+      AlarmDescription: Report Lambda failed (RDS unreachable, bad data or S3 write error)
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref Report
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+      OKActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+Outputs:
+  ReportFunctionName:
+    Value: !Ref Report
+  ReportBucketName:
+    Value: !Ref Reports
+  ScheduleRuleName:
+    Value: !Ref Schedule
+  S3EndpointId:
+    Value: !Ref ReportsS3Endpoint
+  ErrorsAlarmName:
+    Value: !Ref ReportErrorsAlarm

@@ -247,6 +247,10 @@ Resources:
           Value: !Ref Environment
 
 Outputs:
+  PrivateRouteTableId:
+    Description: Route table for the private Lambda and RDS subnets
+    Value: !Ref PrivateRouteTable
+
   VpcId:
     Description: Foundation VPC ID
     Value: !Ref InventoryVPC
