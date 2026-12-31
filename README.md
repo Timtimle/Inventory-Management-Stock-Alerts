@@ -17,8 +17,7 @@ Hệ thống quản lý nhập xuất kho, theo dõi tồn kho và cảnh báo k
 - [Tuần 1 – Nghiên cứu, thiết kế và chuẩn bị hạ tầng](https://github.com/Timtimle/Inventory-Management-Stock-Alerts/tree/week1)
 - [Tuần 2 – Triển khai backend và cơ sở dữ liệu](https://github.com/Timtimle/Inventory-Management-Stock-Alerts/tree/week2)
 - Tuần 3 – Cảnh báo, báo cáo và giám sát
-- [Tuần 4 – Kiểm thử, khôi phục và demo backend (24110027)](docs/worklog-week4-24110027.md)
-- [Tuần 4 – Kiểm thử tổng thể, tối ưu chi phí và dọn tài nguyên (24110008)](docs/worklog-week4-24110008.md)
+- [Tuần 4 – Kiểm thử tổng thể, tối ưu chi phí, dọn tài nguyên và demo](https://github.com/Timtimle/Inventory-Management-Stock-Alerts/tree/week4)
 
 ## Tài liệu
 
