@@ -16,8 +16,10 @@ Tuần 1 chỉ khảo sát dịch vụ trên tài khoản này, không triển k
 
 | Lần | Stack ID | Bắt đầu – hoàn tất | Đã xóa trong S3 | Kết quả |
 |---|---|---|---:|---|
-| Stack tuần 3 còn sót | `f33d8160-feeb-11f1-8f20-0effe789a717` | 14:25:06 – 14:25:46 | 4 phiên bản, 0 delete marker | `DELETE_COMPLETE` |
+| Stack lượt cuối của tuần 3 | `f33d8160-feeb-11f1-8f20-0effe789a717` | 14:25:06 – 14:25:46 | 4 phiên bản, 0 delete marker | `DELETE_COMPLETE` |
 | Stack kiểm thử tuần 4 | `77d3edb0-04eb-11f2-be32-0affcb873ebf` | 15:05:50 – 15:06:30 | 56 phiên bản, 0 delete marker | `DELETE_COMPLETE` |
+
+Lần đầu là việc còn chờ từ tuần 3. S3 đã được làm trống, gồm cả phiên bản cũ và delete marker, trước khi xóa stack.
 
 56 phiên bản gồm 54 file của 27 lượt tạo báo cáo và 2 phiên bản sinh ra trong bài khôi phục.
 
