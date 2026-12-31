@@ -21,7 +21,40 @@ Parameters:
     Default: ''
     NoEcho: true
     AllowedPattern: '^$|^[^@\s]+@[^@\s]+\.[^@\s]+$'
+  SampleSkuCount:
+    Type: Number
+    Default: 0
+    MinValue: 0
+    MaxValue: 10000
+    Description: 0 keeps the four week 3 rows. A positive value generates that many sample SKUs.
+  MemorySize:
+    Type: Number
+    Default: 128
+    AllowedValues: [128, 256, 512, 1024]
+  FunctionTimeout:
+    Type: Number
+    Default: 30
+    MinValue: 15
+    MaxValue: 60
+  LogRetentionDays:
+    Type: Number
+    Default: 7
+    AllowedValues: [1, 3, 7, 14]
+  EnableDashboard:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: A custom dashboard is billed per month, so turn it on only for a demo.
+  ReportRetentionDays:
+    Type: Number
+    Default: 30
+    MinValue: 1
+  OldVersionRetentionDays:
+    Type: Number
+    Default: 7
+    MinValue: 1
 Conditions:
+  CreateDashboard: !Equals [!Ref EnableDashboard, 'true']
   ReuseTopic: !Not [!Equals [!Ref ExistingTopicArn, '']]
   CreateTopic: !Equals [!Ref ExistingTopicArn, '']
   CreateSubscription: !And [!Condition CreateTopic, !Not [!Equals [!Ref AlertEmail, '']]]
@@ -31,6 +64,18 @@ Resources:
     Properties:
       VersioningConfiguration:
         Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireReports
+            Status: Enabled
+            Prefix: reports/
+            ExpirationInDays: !Ref ReportRetentionDays
+            NoncurrentVersionExpiration:
+              NoncurrentDays: !Ref OldVersionRetentionDays
+          - Id: RemoveExpiredDeleteMarkers
+            Status: Enabled
+            Prefix: reports/
+            ExpiredObjectDeleteMarker: true
       BucketEncryption:
         ServerSideEncryptionConfiguration:
           - ServerSideEncryptionByDefault:
@@ -67,7 +112,7 @@ Resources:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub '/aws/lambda/inventory-reports-24110008-${Environment}'
-      RetentionInDays: 7
+      RetentionInDays: !Ref LogRetentionDays
       Tags:
         - Key: Project
           Value: InventoryStockAlerts
@@ -81,11 +126,13 @@ Resources:
       Role: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/LabRole'
       Runtime: python3.12
       Handler: index.handler
-      Timeout: 30
+      MemorySize: !Ref MemorySize
+      Timeout: !Ref FunctionTimeout
       Environment:
         Variables:
           ENVIRONMENT: !Ref Environment
           REPORT_BUCKET: !Ref Reports
+          SAMPLE_SKU_COUNT: !Ref SampleSkuCount
       Tags:
         - Key: Project
           Value: InventoryStockAlerts
@@ -106,8 +153,22 @@ Resources:
           FIELDS = ("sku", "name", "quantity", "threshold", "status")
 
 
+          MAX_SAMPLE_SKUS = 10000
+
+
+          def sample_inventory(count):
+              """Generate a repeatable data set: in every 50 SKUs, 1 is out of stock and 9 are low."""
+              if not 1 <= count <= MAX_SAMPLE_SKUS:
+                  raise ValueError(f"SAMPLE_SKU_COUNT must be between 0 and {MAX_SAMPLE_SKUS}")
+              return [(f"SKU{number:05d}", f"S\u1ea3n ph\u1ea9m m\u1eabu {number:05d}", number % 50, 10)
+                      for number in range(1, count + 1)]
+
+
           def load_inventory():
               """Return rows as (sku, name, quantity, threshold) from the configured source."""
+              count = int(os.environ.get("SAMPLE_SKU_COUNT") or 0)
+              if count:
+                  return sample_inventory(count)
               return [
                   ("SKU001", "USB-C Cable", 3, 5),
                   ("SKU002", "Laptop Stand", 18, 5),
@@ -140,7 +201,7 @@ Resources:
               for row in rows:
                   cells = []
                   for value, width in zip(row, widths):
-                      value = str(value).replace("đ", "d").replace("Đ", "D")
+                      value = str(value).replace("\u0111", "d").replace("\u0110", "D")
                       # Remove combining accents before encoding and keep long values on continuation lines.
                       value = unicodedata.normalize("NFKD", value)
                       value = "".join(char for char in value if not unicodedata.combining(char))
@@ -325,6 +386,7 @@ Resources:
           Value: '24110008'
   Dashboard:
     Type: AWS::CloudWatch::Dashboard
+    Condition: CreateDashboard
     Properties:
       DashboardName: !Sub '${AWS::Region}-inventory-reports-24110008-${Environment}'
       DashboardBody: !Sub |
@@ -341,6 +403,7 @@ Outputs:
   Rule:
     Value: !Ref Schedule
   DashboardName:
+    Condition: CreateDashboard
     Value: !Ref Dashboard
   AlertTopicArn:
     Value: !If [ReuseTopic, !Ref ExistingTopicArn, !Ref Topic]

@@ -10,8 +10,22 @@ from datetime import datetime, timezone
 FIELDS = ("sku", "name", "quantity", "threshold", "status")
 
 
+MAX_SAMPLE_SKUS = 10000
+
+
+def sample_inventory(count):
+    """Generate a repeatable data set: in every 50 SKUs, 1 is out of stock and 9 are low."""
+    if not 1 <= count <= MAX_SAMPLE_SKUS:
+        raise ValueError(f"SAMPLE_SKU_COUNT must be between 0 and {MAX_SAMPLE_SKUS}")
+    return [(f"SKU{number:05d}", f"S\u1ea3n ph\u1ea9m m\u1eabu {number:05d}", number % 50, 10)
+            for number in range(1, count + 1)]
+
+
 def load_inventory():
     """Return rows as (sku, name, quantity, threshold) from the configured source."""
+    count = int(os.environ.get("SAMPLE_SKU_COUNT") or 0)
+    if count:
+        return sample_inventory(count)
     return [
         ("SKU001", "USB-C Cable", 3, 5),
         ("SKU002", "Laptop Stand", 18, 5),
@@ -44,7 +58,7 @@ def pdf_report(rows):
     for row in rows:
         cells = []
         for value, width in zip(row, widths):
-            value = str(value).replace("đ", "d").replace("Đ", "D")
+            value = str(value).replace("\u0111", "d").replace("\u0110", "D")
             # Remove combining accents before encoding and keep long values on continuation lines.
             value = unicodedata.normalize("NFKD", value)
             value = "".join(char for char in value if not unicodedata.combining(char))
