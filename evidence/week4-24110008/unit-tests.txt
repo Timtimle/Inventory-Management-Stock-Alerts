@@ -1,0 +1,42 @@
+# 2026-12-31 14:08:35 UTC+7, Python 3.10.12, offline (AWS SDK gia lap)
+# python3 -m unittest discover -s tests -v
+test_manual (test_demo_24110008.DemoTests) ... ok
+test_publish_failure_propagates (test_demo_24110008.DemoTests) ... ok
+test_scheduled (test_demo_24110008.DemoTests) ... ok
+test_dry_run_does_not_send (test_week2_alerts.AlertTests) ... ok
+test_no_low_stock (test_week2_alerts.AlertTests) ... ok
+test_realert_only_when_stock_changes (test_week2_alerts.AlertTests) ... ok
+test_sends_alert (test_week2_alerts.AlertTests) ... ok
+test_sns_error_rolls_back (test_week2_alerts.AlertTests) ... ok
+test_connection_closed_when_query_fails (test_week3_rds_source_24110027.RdsSourceTests) ... ok
+test_controlled_error_skips_db_in_dev_manual (test_week3_rds_source_24110027.RdsSourceTests) ... ok
+test_empty_inventory_still_produces_header_only_csv (test_week3_rds_source_24110027.RdsSourceTests) ... ok
+test_formula_cells_are_neutralised (test_week3_rds_source_24110027.RdsSourceTests) ... ok
+test_handler_uses_rds_rows_and_existing_s3_contract (test_week3_rds_source_24110027.RdsSourceTests) ... ok
+test_query_matches_handoff_and_runs_read_only (test_week3_rds_source_24110027.RdsSourceTests) ... ok
+test_rejects_invalid_numbers (test_week3_rds_source_24110027.RdsSourceTests) ... ok
+test_reader_gets_select_only (test_week3_rds_source_24110027.ReportReaderRouteTests) ... ok
+test_weak_password_rejected_without_db_call (test_week3_rds_source_24110027.ReportReaderRouteTests) ... ok
+test_controlled_error_runs_before_upload_and_only_in_dev_manual (test_week3_reports.ReportTests) ... ok
+test_csv_round_trips_unicode_and_delimiters (test_week3_reports.ReportTests) ... ok
+test_manual_and_scheduled_upload_encrypted_pair (test_week3_reports.ReportTests) ... ok
+test_pdf_has_pages_and_escaped_text (test_week3_reports.ReportTests) ... ok
+test_sorted_rows_and_stock_boundaries (test_week3_reports.ReportTests) ... ok
+test_uploaded_inline_code_matches_source (test_week3_reports.ReportTests) ... ok
+test_sample_size_is_limited (test_week4_24110008.ConfigurationTests) ... ok
+test_template_keeps_schedule_off_and_limits_storage (test_week4_24110008.ConfigurationTests) ... ok
+test_week3_rows_stay_the_default (test_week4_24110008.ConfigurationTests) ... ok
+test_invocation_cost (test_week4_24110008.MeasurementTests) ... ok
+test_report_line (test_week4_24110008.MeasurementTests) ... ok
+test_checks_detect_missing_and_changed_rows (test_week4_24110008.TenThousandSkuTests) ... ok
+test_csv_keeps_every_row_and_vietnamese_names (test_week4_24110008.TenThousandSkuTests) ... ok
+test_pdf_keeps_every_row_on_223_pages (test_week4_24110008.TenThousandSkuTests) ... ok
+test_sample_size_and_status_split (test_week4_24110008.TenThousandSkuTests) ... ok
+test_parse_csv_skus_with_bom (test_week4_e2e_perf_24110027.Week4ScriptTests) ... ok
+test_summarize_empty_latencies (test_week4_e2e_perf_24110027.Week4ScriptTests) ... ok
+test_summarize_latencies (test_week4_e2e_perf_24110027.Week4ScriptTests) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 1.219s
+
+OK
