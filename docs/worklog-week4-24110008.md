@@ -15,15 +15,15 @@ Ngày 31/12/2026 (UTC+7), nhánh `week4`. AWS Academy Learner Lab, account `4595
 
 | Hoạt động | Thời gian ngày 31/12 | Căn cứ |
 |---|---|---|
-| Nghiên cứu, đọc tài liệu | Không có log | Tự ước tính |
+| Nghiên cứu, đọc tài liệu | Khoảng 30–40 phút | Bảo tự ước tính, không có log |
 | Chuẩn bị môi trường | 13:16–13:17 | Clone nhánh `week4` tại `5601918`, kiểm tra Console Home |
 | Viết mã, unit tests, xử lý lỗi | 13:57–14:08 · 14:38 | Phiên làm việc với Claude, `6953fba` · `51c17db` · `491909c` · [log 35/35](../evidence/week4-24110008/unit-tests.txt) |
 | Kiểm thử và dọn tài nguyên trên AWS | 14:23–14:46 · 15:05–15:07 | [Log CloudShell](../evidence/week4-24110008/aws-results.jsonl) |
 | Thu thập minh chứng | 15:03–15:04 · 15:10–15:11 | [12 ảnh](../evidence/week4-24110008/CHECKLIST_MINH_CHUNG.md) |
 | Viết tài liệu, báo cáo | 15:12–15:20 · sửa lại từ 19:00 | Commit từ `1722c30` đến `b5d832a` |
-| Rà soát báo cáo, tập demo | Không có log | Tự ước tính |
+| Rà soát báo cáo, tập demo | Khoảng 30–40 phút | Bảo tự ước tính, không có log |
 
-Các phần không có log do Bảo tự ước tính, khoảng 1–2 giờ mỗi phần, phần ngắn khoảng 30–40 phút. Vì chưa có nhật ký đối chiếu nên worklog không ghi tổng giờ thực tế.
+Các khoảng trên không cộng thành tổng giờ thực tế, vì một phần là ước tính và không phải khoảng nào cũng có log.
 
 ## Kết quả kiểm thử kỹ thuật
 

@@ -16,12 +16,15 @@ Tổng **8 giờ theo kế hoạch**. Chưa có nhật ký đủ để quy đổ
 
 | Hoạt động | Thời gian (UTC+07) | Căn cứ |
 | --- | --- | --- |
-| Nghiên cứu, đọc tài liệu | Chưa xác nhận | Khoa bổ sung |
-| Chuẩn bị môi trường, xử lý lỗi | Chưa xác nhận | Khoa bổ sung |
-| Viết script và unit tests | Xong trước 23:26 ngày 30/12, giờ bắt đầu chưa xác nhận | `5601918` |
+| Nghiên cứu, đọc tài liệu | Khoảng 30–40 phút | Bảo ước tính thay, Khoa xem lại |
+| Chuẩn bị môi trường, xử lý lỗi | Khoảng 30–40 phút | Bảo ước tính thay, Khoa xem lại |
+| Viết script và unit tests | Xong trước 23:26 ngày 30/12 | `5601918` |
 | Kiểm thử và dọn tài nguyên trên AWS | 23:10–23:19 ngày 30/12 | Log terminal, [checklist](../evidence/week4-24110027/CHECKLIST_MINH_CHUNG.md) |
-| Viết tài liệu và kịch bản demo | Commit lúc 23:26 ngày 30/12, giờ bắt đầu chưa xác nhận | `5601918` |
-| Thu thập ảnh, cập nhật worklog và báo cáo | Commit lúc 15:40 và 15:44 ngày 31/12, giờ bắt đầu chưa xác nhận | `f2d9801` · `ed1be37` |
+| Viết tài liệu và kịch bản demo | Commit lúc 23:26 ngày 30/12 | `5601918` |
+| Thu thập ảnh, cập nhật worklog và báo cáo | Commit lúc 15:40 và 15:44 ngày 31/12 | `f2d9801` · `ed1be37` |
+| Tập demo | Khoảng 30–40 phút | Bảo ước tính thay, Khoa xem lại |
+
+Các việc có mốc commit không có log giờ bắt đầu nên chỉ ghi lúc hoàn thành.
 
 ## Kết quả kiểm thử kỹ thuật
 
