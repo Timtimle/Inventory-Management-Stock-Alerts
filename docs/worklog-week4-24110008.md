@@ -4,31 +4,39 @@ Ngày 31/12/2026 (UTC+7), nhánh `week4`. AWS Academy Learner Lab, account `4595
 
 ## Phân công công việc
 
-| Nội dung | Giờ phân công | Khung giờ có log, commit hoặc ảnh đối chiếu |
-|---|---:|---|
-| Overall testing | 3 giờ | 14:08 · 14:26–14:36 · 14:46 |
-| Cost optimization và resource cleanup | 2 giờ | 14:23–14:25 · 14:36–14:38 · 15:05–15:07 |
-| Report and demo | 3 giờ | 15:03–15:04 · 15:10–15:16 |
-| Tổng | 8 giờ | |
+| Nội dung | Giờ theo kế hoạch |
+|---|---:|
+| Overall testing | 3 giờ |
+| Cost optimization và resource cleanup | 2 giờ |
+| Report and demo | 3 giờ |
+| Tổng | 8 giờ |
 
-## Nhật ký thực hiện
+## Thời gian làm việc
 
-Các mốc lấy từ commit, log CloudShell và tên file ảnh.
+| Hoạt động | Thời gian ngày 31/12 | Căn cứ |
+|---|---|---|
+| Nghiên cứu, đọc tài liệu | Không có log | Tự ước tính |
+| Chuẩn bị môi trường | 13:16–13:17 | Clone nhánh `week4` tại `5601918`, kiểm tra Console Home |
+| Viết mã, unit tests, xử lý lỗi | 13:57–14:08 · 14:38 | Phiên làm việc với Claude, `6953fba` · `51c17db` · `491909c` · [log 35/35](../evidence/week4-24110008/unit-tests.txt) |
+| Kiểm thử và dọn tài nguyên trên AWS | 14:23–14:46 · 15:05–15:07 | [Log CloudShell](../evidence/week4-24110008/aws-results.jsonl) |
+| Thu thập minh chứng | 15:03–15:04 · 15:10–15:11 | [12 ảnh](../evidence/week4-24110008/CHECKLIST_MINH_CHUNG.md) |
+| Viết tài liệu, báo cáo | 15:12–15:20 · sửa lại từ 19:00 | Commit từ `1722c30` đến `b5d832a` |
+| Rà soát báo cáo, tập demo | Không có log | Tự ước tính |
+
+Các phần không có log do Bảo tự ước tính, khoảng 1–2 giờ mỗi phần, phần ngắn khoảng 30–40 phút. Vì chưa có nhật ký đối chiếu nên worklog không ghi tổng giờ thực tế.
+
+## Kết quả kiểm thử kỹ thuật
+
+Các mốc dưới đây là lúc chạy lệnh và chờ AWS xử lý, không đại diện cho toàn bộ thời gian làm việc.
 
 | Mốc giờ | Nội dung và kết quả | Minh chứng / commit |
 |---|---|---|
-| 13:16–13:17 | Clone nhánh `week4` sau khi Khoa hoàn thành, kiểm tra Console Home | Trùng `5601918` |
-| 14:08 | Thêm nguồn dữ liệu 10.000 SKU, tham số tối ưu, script kiểm thử. Unit tests 35/35 đạt | `6953fba` · `51c17db` · [log](../evidence/week4-24110008/unit-tests.txt) |
 | 14:23 | Kiểm kê tài nguyên còn sót, đọc chi phí tháng 12 | [Chi phí](../evidence/week4-24110008/cost-analysis.md) |
 | 14:25 | Làm trống S3 (4 phiên bản, 0 delete marker) và xóa stack lượt cuối của tuần 3, `DELETE_COMPLETE` | [Kết quả dọn](../evidence/week4-24110008/cleanup-results.md) |
 | 14:26–14:36 | Triển khai lại từ template. Kiểm thử báo cáo, S3 Versioning, EventBridge, email tồn kho thấp và alarm | [Kết quả](../evidence/week4-24110008/results.md) |
 | 14:36–14:38 | Đo Lambda ở 128, 256, 512 và 1.024 MB, chọn 512 MB | `491909c` |
 | 14:46 | Cập nhật stack sang cấu hình tối ưu, chạy lại báo cáo 10.000 SKU trong 3,1 giây | [Kết quả](../evidence/week4-24110008/results.md) |
-| 15:03–15:04 | Chụp 9 ảnh minh chứng khi stack kiểm thử còn chạy | [Checklist ảnh](../evidence/week4-24110008/CHECKLIST_MINH_CHUNG.md) |
 | 15:05–15:07 | Xóa stack kiểm thử cùng 56 phiên bản file, kiểm kê lại tài khoản | [Kết quả dọn](../evidence/week4-24110008/cleanup-results.md) |
-| 15:10–15:11 | Chụp 3 ảnh sau khi dọn | [Checklist ảnh](../evidence/week4-24110008/CHECKLIST_MINH_CHUNG.md) |
-| 15:12 | Hoàn thiện báo cáo, kịch bản demo và minh chứng | `1722c30` · `5544a91` · `e1e54cb` · `1a0a663` |
-| 15:16 | Đọc nhận xét tuần 3 của Thầy, bổ sung kết quả dọn S3 vào báo cáo | [Báo cáo tuần 4](BaoCaoTuan4.docx) |
 
 ## Tổng kết
 
@@ -36,7 +44,6 @@ Các mốc lấy từ commit, log CloudShell và tên file ảnh.
 - Tài khoản này không có DynamoDB và API Gateway. Đồ án dùng PostgreSQL, API do Khoa triển khai và kiểm thử trên tài khoản riêng.
 - Dashboard CloudWatch chiếm khoảng 91% chi phí tháng 12. Cấu hình mới giảm ước tính từ 3,30 xuống 0,30 USD/tháng.
 - Việc còn chờ từ tuần 3 đã xong: S3 của stack lượt cuối đã làm trống, stack đã `DELETE_COMPLETE`.
-- Tổng 8 giờ tính theo phân công. Khung giờ trong bảng là các mốc triển khai có thể đối chiếu.
 
 ## Phần có AI hỗ trợ
 
